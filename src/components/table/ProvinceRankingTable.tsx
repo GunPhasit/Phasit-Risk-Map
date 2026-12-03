@@ -139,7 +139,7 @@ export function ProvinceRankingTable({
     if (activeDimension === 'R' || activeDimension === 'H') {
       const layerText =
         activeLayer === 'composite' ? 'รวม 10 ภัย' : HAZARD_BY_ID[activeLayer].shortNameTh;
-      return `${MAP_DIMENSION_META[activeDimension].shortNameTh} · ${layerText}`;
+      return `${MAP_DIMENSION_META[activeDimension].shortNameTh} / ${layerText}`;
     }
     return MAP_DIMENSION_META[activeDimension].nameTh;
   }, [activeDimension, activeLayer, activeSubIndicator]);
@@ -147,239 +147,323 @@ export function ProvinceRankingTable({
   return (
     <section
       aria-label="ตารางจัดอันดับ 77 จังหวัด ตามกรอบแผน ปภ. ชาติ พ.ศ. 2564-2570"
-      className="atlas-plate overflow-hidden"
+      className="bg-white"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4DAE1] bg-white px-5 py-4">
-        <div>
-          <h2 className="text-lg font-bold tracking-[-0.015em] text-[#0C2340]">
-            ตารางจัดอันดับ 77 จังหวัด ({contextLabel})
-          </h2>
-          <p className="text-xs text-[#526071] tabular-nums mt-0.5">
-            แสดงผล {filteredAndSorted.length} จาก 77 จังหวัด · {activePeriodLabelTh}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() =>
-            triggerCsvDownload(
-              filteredAndSorted,
-              `thailand-hevc-${activeDimension}-${activeLayer}`,
-              activePeriodId,
-            )
-          }
-          className="rounded-[3px] bg-[#0C2340] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#17375E] transition-colors"
-        >
-          ส่งออกไฟล์ CSV (ครบ 13 ตัวชี้วัด)
-        </button>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E5E9EE] bg-[#FAF9F7] px-5 py-3">
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-            aria-hidden="true"
-          />
-          <input
-            type="text"
-            value={tableSearch}
-            onChange={(e) => setTableSearch(e.target.value)}
-            placeholder="กรองชื่อจังหวัดหรือคำย่อ..."
-            aria-label="กรองชื่อจังหวัดในตาราง"
-            className="h-9 w-full rounded-[3px] border border-[#CBD3DC] bg-white pl-8 pr-3 text-sm text-[#111827] placeholder:text-[#64748B] focus:border-[#0C2340]"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-stretch divide-x divide-[#CBD3DC] rounded-[3px] border border-[#CBD3DC] bg-white overflow-hidden">
-            {RISK_LEVEL_LIST.map((lvl) => {
-              const st = palette[lvl];
-              const active = selectedLevels.includes(lvl);
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => toggleLevel(lvl)}
-                  aria-pressed={active}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors ${
-                    active
-                      ? isCapacityMode
-                        ? 'bg-[#0F766E] text-white font-semibold'
-                        : 'bg-[#0C2340] text-white font-semibold'
-                      : 'bg-white text-[#334155] hover:bg-[#F1F5F9]'
-                  }`}
-                >
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-[1px]"
-                    style={{ backgroundColor: st.mapFill }}
-                    aria-hidden="true"
-                  />
-                  <span className="tabular-nums">ระดับ {lvl}</span>
-                </button>
-              );
-            })}
+      <div className="mx-auto max-w-[1440px]">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DFD7] px-4 sm:px-6 py-5">
+          <div>
+            <p className="text-[13px] text-[#57534E] tabular-nums">
+              แสดงผล {filteredAndSorted.length} จาก 77 จังหวัด / {activePeriodLabelTh}
+            </p>
+            <h2 className="font-editorial mt-1 text-[22px] sm:text-[24px] font-bold tracking-[-0.015em] text-[#1C1917]">
+              ตารางจัดอันดับ 77 จังหวัด ({contextLabel})
+            </h2>
           </div>
-          {selectedLevels.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSelectedLevels([])}
-              className="text-xs font-semibold text-[#0C2340] underline px-1.5"
-            >
-              ล้างตัวกรอง
-            </button>
-          )}
-        </div>
-      </div>
 
-      {isDesktop ? (
-        <div className="overflow-x-auto max-h-[calc(100vh-260px)] overflow-y-auto">
-          <table className="w-full border-collapse text-left text-[13px]">
-            <thead className="sticky top-0 z-10 bg-[#F8F7F4] text-[#526071] border-b border-[#D4DAE1] text-xs">
-              <tr>
-                <th aria-sort={ariaSortFor('rank')} className="py-3 pl-5 pr-2 font-semibold w-16">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('rank')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'rank' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>อันดับ</span>
-                    <span aria-hidden="true" className={sortKey === 'rank' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'rank' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th aria-sort={ariaSortFor('name')} className="py-3 px-2 font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('name')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'name' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>จังหวัด</span>
-                    <span aria-hidden="true" className={sortKey === 'name' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'name' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th className="py-3 px-2 font-semibold">ภูมิภาค</th>
-                <th aria-sort={ariaSortFor('score')} className="py-3 px-2 font-semibold text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('score')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'score' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>คะแนนมิตินี้</span>
-                    <span aria-hidden="true" className={sortKey === 'score' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'score' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th className="py-3 px-2 font-semibold">ระดับ</th>
-                <th aria-sort={ariaSortFor('H')} className="py-3 px-2 font-semibold text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('H')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'H' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>ภัยคุกคาม</span>
-                    <span aria-hidden="true" className={sortKey === 'H' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'H' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th aria-sort={ariaSortFor('E')} className="py-3 px-2 font-semibold text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('E')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'E' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>ล่อแหลม</span>
-                    <span aria-hidden="true" className={sortKey === 'E' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'E' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th aria-sort={ariaSortFor('V')} className="py-3 px-2 font-semibold text-right">
-                  <button
-                    type="button"
-                    onClick={() => handleSort('V')}
-                    className={`group inline-flex items-center gap-1 hover:text-[#0C2340] ${sortKey === 'V' ? 'text-[#0C2340]' : ''}`}
-                  >
-                    <span>เปราะบาง</span>
-                    <span aria-hidden="true" className={sortKey === 'V' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'V' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th
-                  aria-sort={ariaSortFor('C')}
-                  className="py-3 px-2 font-semibold text-right text-[#115E59]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleSort('C')}
-                    className="group inline-flex items-center gap-1 hover:text-[#0F766E]"
-                  >
-                    <span>ศักยภาพ</span>
-                    <span aria-hidden="true" className={sortKey === 'C' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
-                      {sortKey === 'C' ? (sortAsc ? '↑' : '↓') : '↕'}
-                    </span>
-                  </button>
-                </th>
-                <th className="py-3 pl-2 pr-5 font-semibold text-center">เปรียบเทียบ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E9EE]">
-              {filteredAndSorted.map((ev) => {
-                const barColor =
-                  ev.level !== null ? palette[ev.level].mapFill : NA_RISK_STYLE.mapFill;
-                const isCompared = compareCodes.includes(ev.province.dopaCode);
-                const compareFull = compareCodes.length >= 3 && !isCompared;
+          <button
+            type="button"
+            onClick={() =>
+              triggerCsvDownload(
+                filteredAndSorted,
+                `thailand-hevc-${activeDimension}-${activeLayer}`,
+                activePeriodId,
+              )
+            }
+            className="rounded-[2px] bg-[#1C1917] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#33302E] transition-colors"
+          >
+            ส่งออกไฟล์ CSV (ครบ 13 ตัวชี้วัด)
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DFD7] bg-[#FAF9F6] px-4 sm:px-6 py-3">
+          <div className="relative w-full sm:w-72">
+            <Search
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={tableSearch}
+              onChange={(e) => setTableSearch(e.target.value)}
+              placeholder="กรองชื่อจังหวัดหรือคำย่อ..."
+              aria-label="กรองชื่อจังหวัดในตาราง"
+              className="h-9 w-full border-b border-[#C7C3B9] bg-transparent pl-7 pr-2 text-[14px] text-[#1C1917] placeholder:text-[#78716C] focus:border-[#1C1917] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-stretch divide-x divide-[#D6D2C8] rounded-[2px] border border-[#D6D2C8] bg-white overflow-hidden">
+              {RISK_LEVEL_LIST.map((lvl) => {
+                const st = palette[lvl];
+                const active = selectedLevels.includes(lvl);
                 return (
-                  <tr key={ev.province.dopaCode} className="hover:bg-[#F8F7F4] transition-colors">
-                    <td className="py-3 pl-5 pr-2 font-bold text-[#64748B] tabular-nums">
-                      {ev.rank}
-                    </td>
-                    <td className="py-3 px-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectProvince(ev.province.dopaCode)}
-                        className="flex items-center gap-2.5 text-left font-semibold text-[#0C2340] hover:underline"
-                      >
-                        <span
-                          className="h-4 w-1 shrink-0"
-                          style={{ backgroundColor: barColor }}
-                          aria-hidden="true"
-                        />
-                        <span>{ev.province.nameTh}</span>
-                        {ev.breakdown.isSimulated && (
-                          <span className="border border-[#0D9488] px-1.5 py-0.2 text-xs font-semibold text-[#115E59]">
-                            จำลอง
-                          </span>
-                        )}
-                      </button>
-                    </td>
-                    <td className="py-3 px-2 text-xs text-[#526071]">
-                      {REGION6_LABELS[ev.province.region6]}
-                    </td>
-                    <td className="py-3 px-2 text-right tabular-nums">
-                      <div className="inline-flex items-center gap-2">
-                        <div className="hidden lg:block w-14 h-1.5 bg-[#E5E9EE] overflow-hidden">
-                          {ev.score !== null && (
-                            <div
-                              className="h-full"
-                              style={{
-                                width: `${(ev.score / 5) * 100}%`,
-                                backgroundColor: barColor,
-                              }}
-                            />
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => toggleLevel(lvl)}
+                    aria-pressed={active}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 px-2.5 py-1 text-[13px] transition-colors ${
+                      active
+                        ? isCapacityMode
+                          ? 'bg-[#0F766E] text-white font-semibold'
+                          : 'bg-[#1C1917] text-white font-semibold'
+                        : 'bg-white text-[#44403C] hover:bg-[#F3F2EE]'
+                    }`}
+                  >
+                    <span
+                      className="inline-block h-3 w-[4px] ring-1 ring-inset ring-black/15"
+                      style={{ backgroundColor: st.mapFill }}
+                      aria-hidden="true"
+                    />
+                    <span className="tabular-nums">ระดับ {lvl}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {selectedLevels.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedLevels([])}
+                className="text-[13px] font-semibold text-[#1C1917] underline underline-offset-4 px-1.5"
+              >
+                ล้างตัวกรอง
+              </button>
+            )}
+          </div>
+        </div>
+
+        {isDesktop ? (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[14px]">
+              <thead className="bg-[#FAF9F6] text-[#57534E] border-b border-[#E2DFD7] text-[13px]">
+                <tr>
+                  <th aria-sort={ariaSortFor('rank')} className="py-3 pl-6 pr-2 font-semibold w-16">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('rank')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'rank' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>อันดับ</span>
+                      <span aria-hidden="true" className={sortKey === 'rank' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'rank' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th aria-sort={ariaSortFor('name')} className="py-3 px-2 font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('name')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'name' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>จังหวัด</span>
+                      <span aria-hidden="true" className={sortKey === 'name' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'name' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="py-3 px-2 font-semibold">ภูมิภาค</th>
+                  <th aria-sort={ariaSortFor('score')} className="py-3 px-2 font-semibold text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('score')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'score' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>คะแนนมิตินี้</span>
+                      <span aria-hidden="true" className={sortKey === 'score' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'score' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="py-3 px-2 font-semibold">ระดับ</th>
+                  <th aria-sort={ariaSortFor('H')} className="py-3 px-2 font-semibold text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('H')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'H' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>ภัยคุกคาม</span>
+                      <span aria-hidden="true" className={sortKey === 'H' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'H' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th aria-sort={ariaSortFor('E')} className="py-3 px-2 font-semibold text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('E')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'E' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>ล่อแหลม</span>
+                      <span aria-hidden="true" className={sortKey === 'E' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'E' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th aria-sort={ariaSortFor('V')} className="py-3 px-2 font-semibold text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleSort('V')}
+                      className={`group inline-flex items-center gap-1 hover:text-[#1C1917] ${sortKey === 'V' ? 'text-[#1C1917]' : ''}`}
+                    >
+                      <span>เปราะบาง</span>
+                      <span aria-hidden="true" className={sortKey === 'V' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'V' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th
+                    aria-sort={ariaSortFor('C')}
+                    className="py-3 px-2 font-semibold text-right text-[#0F766E]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSort('C')}
+                      className="group inline-flex items-center gap-1 hover:text-[#115E59]"
+                    >
+                      <span>ศักยภาพ</span>
+                      <span aria-hidden="true" className={sortKey === 'C' ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'}>
+                        {sortKey === 'C' ? (sortAsc ? '↑' : '↓') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                  <th className="py-3 pl-2 pr-6 font-semibold text-center">เปรียบเทียบ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EDEAE3]">
+                {filteredAndSorted.map((ev) => {
+                  const barColor =
+                    ev.level !== null ? palette[ev.level].mapFill : NA_RISK_STYLE.mapFill;
+                  const isCompared = compareCodes.includes(ev.province.dopaCode);
+                  const compareFull = compareCodes.length >= 3 && !isCompared;
+                  return (
+                    <tr key={ev.province.dopaCode} className="hover:bg-[#FAF9F6] transition-colors">
+                      <td className="font-mono-data py-3 pl-6 pr-2 text-xs font-semibold text-[#78716C]">
+                        {String(ev.rank).padStart(2, '0')}
+                      </td>
+                      <td className="py-3 px-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectProvince(ev.province.dopaCode)}
+                          className="flex items-center gap-2.5 text-left font-semibold text-[#1C1917] hover:underline underline-offset-4"
+                        >
+                          <span
+                            className="h-4 w-[4px] shrink-0 ring-1 ring-inset ring-black/15"
+                            style={{ backgroundColor: barColor }}
+                            aria-hidden="true"
+                          />
+                          <span>{ev.province.nameTh}</span>
+                          {ev.breakdown.isSimulated && (
+                            <span className="text-[13px] font-semibold text-[#0F766E]">(จำลอง)</span>
                           )}
+                        </button>
+                      </td>
+                      <td className="py-3 px-2 text-[13px] text-[#57534E]">
+                        {REGION6_LABELS[ev.province.region6]}
+                      </td>
+                      <td className="py-3 px-2 text-right">
+                        <div className="inline-flex items-center gap-2.5">
+                          <div className="hidden lg:block w-14 h-[5px] bg-[#EDEAE3]">
+                            {ev.score !== null && (
+                              <div
+                                className="h-full"
+                                style={{
+                                  width: `${(ev.score / 5) * 100}%`,
+                                  backgroundColor: barColor,
+                                }}
+                              />
+                            )}
+                          </div>
+                          <span className="font-mono-data text-sm font-semibold text-[#1C1917]">
+                            {ev.score !== null ? ev.score.toFixed(2) : 'N/A'}
+                          </span>
                         </div>
-                        <span className="font-bold text-[#111827]">
-                          {ev.score !== null ? ev.score.toFixed(2) : 'N/A'}
+                      </td>
+                      <td className="py-3 px-2">
+                        <RiskBadge
+                          level={ev.level}
+                          dimension={activeDimension}
+                          variant="tinted"
+                          size="sm"
+                          compact
+                        />
+                      </td>
+                      <td className="font-mono-data py-3 px-2 text-right text-[13px] text-[#44403C]">
+                        {ev.breakdown.hazardCompositeScore.toFixed(2)}
+                      </td>
+                      <td className="font-mono-data py-3 px-2 text-right text-[13px] text-[#44403C]">
+                        {ev.breakdown.exposureScore.toFixed(2)}
+                      </td>
+                      <td className="font-mono-data py-3 px-2 text-right text-[13px] text-[#44403C]">
+                        {ev.breakdown.vulnerabilityScore.toFixed(2)}
+                      </td>
+                      <td className="font-mono-data py-3 px-2 text-right text-[13px] font-semibold text-[#0F766E]">
+                        {ev.breakdown.effectiveCapacityScore.toFixed(2)}
+                      </td>
+                      <td className="py-3 pl-2 pr-6 text-center">
+                        <button
+                          type="button"
+                          disabled={compareFull}
+                          onClick={() => onToggleCompare(ev.province.dopaCode)}
+                          className={`rounded-[2px] border px-2.5 py-1 text-[13px] font-semibold transition-colors ${
+                            isCompared
+                              ? 'border-[#1C1917] bg-[#1C1917] text-white'
+                              : compareFull
+                                ? 'border-[#EDEAE3] bg-[#FAF9F6] text-[#A8A29E] cursor-not-allowed'
+                                : 'border-[#D6D2C8] bg-white text-[#44403C] hover:border-[#1C1917] hover:text-[#1C1917]'
+                          }`}
+                        >
+                          {isCompared ? 'เลือกแล้ว' : 'เทียบ'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#EDEAE3]">
+            {filteredAndSorted.map((ev) => {
+              const barColor =
+                ev.level !== null ? palette[ev.level].mapFill : NA_RISK_STYLE.mapFill;
+              const isCompared = compareCodes.includes(ev.province.dopaCode);
+              return (
+                <div key={ev.province.dopaCode} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProvince(ev.province.dopaCode)}
+                    className="flex items-start gap-2.5 text-left min-w-0 flex-1"
+                  >
+                    <span
+                      className="mt-0.5 h-10 w-[4px] shrink-0 ring-1 ring-inset ring-black/15"
+                      style={{ backgroundColor: barColor }}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono-data text-xs font-semibold text-[#78716C]">
+                          #{ev.rank}
+                        </span>
+                        <span className="truncate text-[15px] font-semibold text-[#1C1917]">
+                          {ev.province.nameTh}
                         </span>
                       </div>
-                    </td>
-                    <td className="py-3 px-2">
+                      <p className="mt-0.5 text-[13px] text-[#57534E]">
+                        {REGION6_LABELS[ev.province.region6]} / ภัย{' '}
+                        <span className="font-mono-data">{ev.breakdown.hazardCompositeScore.toFixed(1)}</span> /{' '}
+                        <span className="text-[#0F766E] font-semibold">
+                          ศักยภาพ <span className="font-mono-data">{ev.breakdown.effectiveCapacityScore.toFixed(1)}</span>
+                        </span>
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono-data text-[15px] font-semibold text-[#1C1917]">
+                        {ev.score !== null ? ev.score.toFixed(2) : 'N/A'}
+                      </span>
                       <RiskBadge
                         level={ev.level}
                         dimension={activeDimension}
@@ -387,104 +471,24 @@ export function ProvinceRankingTable({
                         size="sm"
                         compact
                       />
-                    </td>
-                    <td className="py-3 px-2 text-right text-[#334155] tabular-nums">
-                      {ev.breakdown.hazardCompositeScore.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-2 text-right text-[#334155] tabular-nums">
-                      {ev.breakdown.exposureScore.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-2 text-right text-[#334155] tabular-nums">
-                      {ev.breakdown.vulnerabilityScore.toFixed(2)}
-                    </td>
-                    <td className="py-3 px-2 text-right font-bold text-[#115E59] tabular-nums">
-                      {ev.breakdown.effectiveCapacityScore.toFixed(2)}
-                    </td>
-                    <td className="py-3 pl-2 pr-5 text-center">
-                      <button
-                        type="button"
-                        disabled={compareFull}
-                        onClick={() => onToggleCompare(ev.province.dopaCode)}
-                        className={`rounded-[3px] border px-2.5 py-1 text-xs font-medium transition-colors ${
-                          isCompared
-                            ? 'border-[#0C2340] bg-[#0C2340] text-white'
-                            : compareFull
-                              ? 'border-[#E5E9EE] bg-[#F8F7F4] text-[#94A3B8] cursor-not-allowed'
-                              : 'border-[#CBD3DC] bg-white text-[#334155] hover:bg-[#F1F5F9]'
-                        }`}
-                      >
-                        {isCompared ? 'เลือกแล้ว' : 'เทียบ'}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="divide-y divide-[#E5E9EE]">
-          {filteredAndSorted.map((ev) => {
-            const barColor =
-              ev.level !== null ? palette[ev.level].mapFill : NA_RISK_STYLE.mapFill;
-            const isCompared = compareCodes.includes(ev.province.dopaCode);
-            return (
-              <div key={ev.province.dopaCode} className="flex items-center justify-between gap-3 px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => onSelectProvince(ev.province.dopaCode)}
-                  className="flex items-start gap-2.5 text-left min-w-0 flex-1"
-                >
-                  <span
-                    className="mt-0.5 h-10 w-1 shrink-0"
-                    style={{ backgroundColor: barColor }}
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-[#64748B] tabular-nums">#{ev.rank}</span>
-                      <span className="truncate text-sm font-semibold text-[#0C2340]">
-                        {ev.province.nameTh}
-                      </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-[#526071] tabular-nums">
-                      {REGION6_LABELS[ev.province.region6]} · ภัย {ev.breakdown.hazardCompositeScore.toFixed(1)} ·{' '}
-                      <span className="text-[#115E59] font-semibold">
-                        ศักยภาพ {ev.breakdown.effectiveCapacityScore.toFixed(1)}
-                      </span>
-                    </p>
+                    <button
+                      type="button"
+                      disabled={compareCodes.length >= 3 && !isCompared}
+                      onClick={() => onToggleCompare(ev.province.dopaCode)}
+                      className={`min-h-[36px] text-[13px] font-semibold ${
+                        isCompared ? 'text-[#1C1917] underline underline-offset-4' : 'text-[#57534E]'
+                      }`}
+                    >
+                      {isCompared ? 'เลือกเทียบแล้ว' : '+ เปรียบเทียบ'}
+                    </button>
                   </div>
-                </button>
-
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold text-[#111827] tabular-nums">
-                      {ev.score !== null ? ev.score.toFixed(2) : 'N/A'}
-                    </span>
-                    <RiskBadge
-                      level={ev.level}
-                      dimension={activeDimension}
-                      variant="tinted"
-                      size="sm"
-                      compact
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    disabled={compareCodes.length >= 3 && !isCompared}
-                    onClick={() => onToggleCompare(ev.province.dopaCode)}
-                    className={`min-h-[34px] text-xs font-semibold ${
-                      isCompared ? 'text-[#0C2340] underline' : 'text-[#526071]'
-                    }`}
-                  >
-                    {isCompared ? 'เลือกเทียบแล้ว' : '+ เปรียบเทียบ'}
-                  </button>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

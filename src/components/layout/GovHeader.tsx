@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Lock, Phone, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { getPaletteForDimension, NA_RISK_STYLE, REGION6_LABELS } from '../../data/riskPalette.ts';
 import { THAILAND_DISTRICTS_CATALOG } from '../../data/thailandDistrictsCatalog.ts';
 import { PROVINCE_BY_CODE } from '../../data/provincesRiskData.ts';
@@ -65,30 +65,6 @@ type SearchResultItem =
       sublabel: string;
     };
 
-/**
- * ตราสัญลักษณ์ลายเส้นเรขาคณิตเฉพาะระบบแผนที่ความเสี่ยงประเทศไทย
- * ออกแบบแทนไอคอนสำเร็จรูปเพื่ออัตลักษณ์แบบสิ่งพิมพ์แผนที่ราชการ
- */
-function AtlasInstitutionalEmblem() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect x="1.5" y="1.5" width="29" height="29" rx="1.5" stroke="#0C2340" strokeWidth="1.5" />
-      <line x1="16" y1="5" x2="16" y2="27" stroke="#CBD3DC" strokeWidth="1" />
-      <line x1="5" y1="16" x2="27" y2="16" stroke="#CBD3DC" strokeWidth="1" />
-      <path d="M16 6.5L19.5 16L16 25.5L12.5 16L16 6.5Z" stroke="#0C2340" strokeWidth="1.35" />
-      <path d="M16 6.5L19.5 16H12.5L16 6.5Z" fill="#0C2340" />
-      <circle cx="16" cy="16" r="1.6" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
 export function GovHeader({
   evaluations,
   activeDimension,
@@ -102,7 +78,6 @@ export function GovHeader({
   onSelectDistrictFromSearch,
   onOpenOfficerPortal,
 }: GovHeaderProps) {
-  const [bannerExpanded, setBannerExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -177,7 +152,7 @@ export function GovHeader({
           provinceCode: d.provinceCode,
           districtCode: d.code,
           label: d.fullNameTh,
-          sublabel: `${provLabel} · รหัส ${d.code}`,
+          sublabel: `${provLabel} ${d.code}`,
         };
       });
 
@@ -204,14 +179,12 @@ export function GovHeader({
     if (!dbConnected) {
       return {
         label: 'ค่าฐานจำลองในเครื่อง',
-        dotColor: '#64748B',
         title: 'แสดงชุดค่าฐานจำลอง 77 จังหวัด 928 อำเภอในเครื่อง',
       };
     }
     if (storageMode === 'netlify-blobs-sqlite' || storageMode === 'local-sqlite') {
       return {
         label: 'ฐานข้อมูลถาวร 928 อำเภอ',
-        dotColor: '#0D9488',
         title:
           storageMode === 'netlify-blobs-sqlite'
             ? 'เชื่อมต่อฐานข้อมูล SQLite พร้อมบันทึกถาวรผ่าน Netlify Blobs'
@@ -219,99 +192,57 @@ export function GovHeader({
       };
     }
     return {
-      label: 'ฐานข้อมูลสาธิตชั่วคราว',
-      dotColor: '#D97706',
+      label: 'ฐานข้อมูลสาธิต',
       title: 'ฐานข้อมูลทำงานในพื้นที่ชั่วคราวของเซิร์ฟเวอร์คลาวด์',
     };
   }, [dbConnected, storageMode]);
 
   return (
-    <header className="md:sticky md:top-0 z-40 bg-white border-b border-[#D4DAE1]">
+    <header className="md:sticky md:top-0 z-40 bg-white border-b border-[#E2DFD7]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:border focus:border-[#0C2340] focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#111827]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:border focus:border-[#1C1917] focus:bg-white focus:px-3 py-2 focus:text-sm focus:font-semibold focus:text-[#1C1917]"
       >
         ข้ามไปยังเนื้อหาหลักและแผนที่ความเสี่ยง
       </a>
 
-      {/* เส้นคาดบนทางการ 3px */}
-      <div className="h-[3px] w-full bg-[#0C2340]" aria-hidden="true" />
-
-      {/* แถบเมตาดาต้าเอกสารราชการพื้นกระดาษอ่อน (ไร้สีกรมท่าเข้ม/ทอง) */}
-      <div
-        role="note"
-        aria-label="ประกาศชี้แจงสถานะข้อมูลจำลองและฐานข้อมูล"
-        className="bg-[#F8F7F4] border-b border-[#E5E9EE] text-[#526071]"
-      >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-1.5 text-xs">
-          <p className={`${bannerExpanded ? '' : 'truncate'} min-w-0 leading-snug`}>
-            <span className="font-semibold text-[#111827]">แผน ปภ. ชาติ พ.ศ. 2564-2570</span>
-            {' · '}ค่าฐานจำลองเชิงสถิติ 77 จังหวัด 928 อำเภอ/เขต ใช้เพื่อการวางแผน มิใช่ประกาศแจ้งเตือนภัยขณะเกิดเหตุ
-          </p>
-
-          <div className="flex items-center gap-3 shrink-0 tabular-nums">
-            <span
-              title={storageStatus.title}
-              className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#334155]"
-            >
-              <span
-                className="h-2 w-2 rounded-[1px]"
-                style={{ backgroundColor: storageStatus.dotColor }}
-                aria-hidden="true"
-              />
-              <span>{storageStatus.label}</span>
+      {/* Masthead ชั้นเดียวแบบงานสิ่งพิมพ์/Data Journalism — ไร้โลโก้ SVG ปลอม ไร้แถบประกาศซ้อน */}
+      <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 xl:gap-x-6 gap-y-2 px-4 sm:px-6 pt-3 pb-0 lg:py-0 lg:h-[72px]">
+        {/* ชื่อระบบด้วยฟอนต์เซอริฟไทย (Noto Serif Thai) คู่บรรทัดย่อยสถานะข้อมูลและสายด่วน */}
+        <div className="py-1 lg:py-0 min-w-0">
+          <h1 className="font-editorial truncate text-[18px] sm:text-[19px] xl:text-[20px] font-bold tracking-[-0.015em] leading-snug text-[#1C1917]">
+            แผนที่ความเสี่ยงสาธารณภัยแห่งประเทศไทย
+          </h1>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-[#57534E] leading-tight">
+            <span className="hidden 2xl:inline">แผน ปภ. แห่งชาติ 2564–2570</span>
+            <span aria-hidden="true" className="hidden 2xl:inline text-[#D6D2C8]">
+              /
             </span>
-
-            <span className="hidden lg:inline text-[#CBD3DC]" aria-hidden="true">
-              |
+            <span title={storageStatus.title} className="truncate">
+              ค่าฐานจำลอง 77 จังหวัด ({storageStatus.label})
             </span>
-
+            <span aria-hidden="true" className="hidden 2xl:inline text-[#D6D2C8]">
+              /
+            </span>
             <a
               href="tel:1784"
-              className="hidden sm:inline-flex items-center gap-1 font-semibold text-[#0C2340] hover:underline"
+              className="hidden 2xl:inline font-semibold text-[#1C1917] hover:underline tabular-nums"
             >
-              <Phone className="h-3.5 w-3.5 text-[#526071]" aria-hidden="true" />
-              <span>สายด่วน ปภ. 1784</span>
+              สายด่วน ปภ. 1784
             </a>
-
-            <button
-              type="button"
-              onClick={() => setBannerExpanded((v) => !v)}
-              className="sm:hidden inline-flex items-center gap-0.5 text-xs font-medium text-[#0C2340]"
-              aria-expanded={bannerExpanded}
-            >
-              {bannerExpanded ? 'ย่อ' : 'รายละเอียด'}
-              {bannerExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* แถบหัวเว็บพื้นขาวสไตล์ National Atlas */}
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-2.5 pb-0 lg:py-0">
-        {/* อัตลักษณ์ระบบ */}
-        <div className="flex items-center gap-3 py-1 lg:py-2.5 min-w-0">
-          <AtlasInstitutionalEmblem />
-          <div className="min-w-0">
-            <h1 className="truncate text-base sm:text-[17px] font-bold tracking-[-0.015em] leading-tight text-[#0C2340]">
-              ระบบแผนที่ความเสี่ยงสาธารณภัยแห่งประเทศไทย
-            </h1>
-            <p className="hidden xl:block text-xs text-[#526071] leading-tight mt-0.5">
-              อ้างอิงขอบเขต 77 จังหวัด กรมการปกครอง · 10 สาธารณภัย
-            </p>
-          </div>
+          </p>
         </div>
 
-        {/* เมนูหลัก 3 มุมมองแบบแท็บขีดเส้นใต้ (ไร้ไอคอนตกแต่ง ไร้กล่องแคปซูล) */}
+        {/* เมนู 3 มุมมองแบบเส้นใต้เรียบ */}
         <nav
           aria-label="มุมมองหลักของระบบ"
-          className="order-3 lg:order-2 flex w-full lg:w-auto items-stretch gap-5 sm:gap-6 border-t border-[#E5E9EE] lg:border-t-0 overflow-x-auto no-scrollbar"
+          className="order-3 lg:order-2 flex w-full lg:w-auto lg:h-full items-stretch gap-5 lg:gap-4 xl:gap-6 border-t border-[#EDEAE3] lg:border-t-0 overflow-x-auto no-scrollbar shrink-0"
         >
           {(
             [
-              { id: 'map' as const, label: 'แผนที่ความเสี่ยง', shortLabel: 'แผนที่' },
+              { id: 'map' as const, label: 'แผนที่', shortLabel: 'แผนที่' },
               { id: 'table' as const, label: 'ตาราง 77 จังหวัด', shortLabel: 'ตาราง 77 จว.' },
-              { id: 'districts' as const, label: 'แบบบันทึก 928 อำเภอ', shortLabel: '928 อำเภอ' },
+              { id: 'districts' as const, label: 'บันทึก 928 อำเภอ', shortLabel: '928 อำเภอ' },
             ] as const
           ).map((item) => {
             const active = activeView === item.id;
@@ -321,16 +252,16 @@ export function GovHeader({
                 type="button"
                 onClick={() => onChangeView(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative inline-flex shrink-0 items-center gap-1.5 py-2.5 lg:py-4 text-sm font-semibold border-b-2 transition-colors ${
+                className={`relative inline-flex shrink-0 items-center gap-1.5 min-h-[42px] py-2.5 lg:py-0 text-[14px] xl:text-[15px] border-b-2 transition-colors ${
                   active
-                    ? 'border-[#0C2340] text-[#0C2340]'
-                    : 'border-transparent text-[#526071] hover:text-[#111827] hover:border-[#CBD3DC]'
+                    ? 'border-[#1C1917] font-bold text-[#1C1917]'
+                    : 'border-transparent font-normal text-[#57534E] hover:text-[#1C1917]'
                 }`}
               >
                 <span className="hidden sm:inline">{item.label}</span>
                 <span className="sm:hidden">{item.shortLabel}</span>
                 {item.id === 'districts' && sandboxEditCount > 0 && (
-                  <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[2px] bg-[#0F766E] px-1 text-xs font-bold text-white tabular-nums">
+                  <span className="font-mono-data inline-flex h-5 min-w-[20px] items-center justify-center rounded-[2px] bg-[#0F766E] px-1 text-xs font-semibold text-white">
                     {sandboxEditCount}
                   </span>
                 )}
@@ -339,14 +270,15 @@ export function GovHeader({
           })}
         </nav>
 
-        {/* ค้นหาจังหวัด/อำเภอ + ปุ่มเจ้าหน้าที่ */}
-        <div className="order-2 lg:order-3 flex items-center gap-2 ml-auto lg:ml-0 py-1 lg:py-2">
-          <div ref={searchBoxRef} className="relative w-44 sm:w-56 xl:w-64">
+        {/* ค้นหาแบบเส้นล่างบาง + ลิงก์สำหรับเจ้าหน้าที่ (ไร้ไอคอนแม่กุญแจ) */}
+        <div className="order-2 lg:order-3 flex items-center gap-3 xl:gap-4 ml-auto lg:ml-0 py-1 lg:py-0 shrink-0">
+          <div ref={searchBoxRef} className="relative w-44 sm:w-52 lg:w-44 xl:w-56">
             <label htmlFor="global-location-search" className="sr-only">
               ค้นหาจังหวัดหรืออำเภอ เช่น เชียงใหม่ แม่สาย หาดใหญ่ เขตจตุจักร
             </label>
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+              strokeWidth={1.5}
+              className="pointer-events-none absolute left-1 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]"
               aria-hidden="true"
             />
             <input
@@ -385,7 +317,7 @@ export function GovHeader({
                 }
               }}
               placeholder="ค้นหาจังหวัด หรืออำเภอ..."
-              className="h-9 w-full rounded-[3px] border border-[#CBD3DC] bg-[#F8F7F4] pl-8 pr-7 text-xs sm:text-sm text-[#111827] placeholder:text-[#64748B] focus:bg-white focus:border-[#0C2340] transition-colors"
+              className="h-9 w-full border-b border-[#C7C3B9] bg-transparent pl-7 pr-6 text-[14px] text-[#1C1917] placeholder:text-[#78716C] focus:border-[#1C1917] focus:outline-none transition-colors"
               autoComplete="off"
             />
             {query && (
@@ -397,9 +329,9 @@ export function GovHeader({
                   setActiveIndex(-1);
                 }}
                 aria-label="ล้างคำค้นหา"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#111827]"
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[#57534E] hover:text-[#1C1917]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X strokeWidth={1.5} className="h-3.5 w-3.5" />
               </button>
             )}
 
@@ -408,17 +340,17 @@ export function GovHeader({
                 id="global-location-listbox"
                 role="listbox"
                 aria-label="ผลการค้นหาจังหวัดและอำเภอ"
-                className="atlas-callout absolute right-0 sm:left-0 sm:right-0 top-full z-50 mt-1 w-72 sm:w-auto max-h-80 overflow-y-auto py-1 text-[#111827]"
+                className="atlas-callout absolute right-0 sm:left-0 sm:right-0 top-full z-50 mt-1.5 w-72 sm:w-auto max-h-80 overflow-y-auto py-1 text-[#1C1917]"
               >
                 {searchGroups.flat.length === 0 ? (
-                  <p className="px-3 py-2.5 text-xs text-[#526071]">
+                  <p className="px-3 py-2.5 text-[13px] text-[#57534E]">
                     ไม่พบจังหวัดหรืออำเภอที่ตรงกับ "{query}"
                   </p>
                 ) : (
                   <>
                     {searchGroups.provinces.length > 0 && (
                       <div role="group" aria-label="จังหวัด">
-                        <p className="px-3 py-1 text-xs font-semibold text-[#526071] bg-[#F8F7F4] border-b border-[#E5E9EE]">
+                        <p className="px-3 py-1.5 text-[13px] font-semibold text-[#57534E] bg-[#FAF9F6] border-b border-[#EDEAE3]">
                           จังหวัด (ดูบนแผนที่)
                         </p>
                         {searchGroups.provinces.map((item, idx) => {
@@ -432,20 +364,20 @@ export function GovHeader({
                               aria-selected={highlighted}
                               type="button"
                               onClick={() => handleSelectResult(item)}
-                              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm ${
-                                highlighted ? 'bg-[#F1F5F9]' : 'hover:bg-[#F8F7F4]'
+                              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[14px] ${
+                                highlighted ? 'bg-[#F3F2EE]' : 'hover:bg-[#FAF9F6]'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <span
-                                  className="h-2.5 w-2.5 shrink-0 rounded-[1px]"
+                                  className="h-3.5 w-[3px] shrink-0"
                                   style={{ backgroundColor: item.dotColor }}
                                   aria-hidden="true"
                                 />
-                                <span className="truncate font-medium text-[#111827]">{item.label}</span>
-                                <span className="text-xs text-[#526071] shrink-0">{item.sublabel}</span>
+                                <span className="truncate font-semibold text-[#1C1917]">{item.label}</span>
+                                <span className="text-[13px] text-[#57534E] shrink-0">{item.sublabel}</span>
                               </div>
-                              <span className="shrink-0 font-bold text-[#0C2340] tabular-nums text-xs">
+                              <span className="font-mono-data shrink-0 text-xs font-semibold text-[#1C1917]">
                                 {item.scoreText}
                               </span>
                             </button>
@@ -456,7 +388,7 @@ export function GovHeader({
 
                     {searchGroups.districts.length > 0 && (
                       <div role="group" aria-label="อำเภอและเขต">
-                        <p className="px-3 py-1 text-xs font-semibold text-[#526071] bg-[#F8F7F4] border-y border-[#E5E9EE]">
+                        <p className="px-3 py-1.5 text-[13px] font-semibold text-[#57534E] bg-[#FAF9F6] border-y border-[#EDEAE3]">
                           อำเภอ/เขต (เปิดแบบบันทึกคะแนน)
                         </p>
                         {searchGroups.districts.map((item, dIdx) => {
@@ -471,12 +403,12 @@ export function GovHeader({
                               aria-selected={highlighted}
                               type="button"
                               onClick={() => handleSelectResult(item)}
-                              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm ${
-                                highlighted ? 'bg-[#F1F5F9]' : 'hover:bg-[#F8F7F4]'
+                              className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[14px] ${
+                                highlighted ? 'bg-[#F3F2EE]' : 'hover:bg-[#FAF9F6]'
                               }`}
                             >
-                              <span className="truncate font-medium text-[#111827]">{item.label}</span>
-                              <span className="shrink-0 text-xs text-[#526071] tabular-nums">
+                              <span className="truncate font-semibold text-[#1C1917]">{item.label}</span>
+                              <span className="shrink-0 text-[13px] text-[#57534E] tabular-nums">
                                 {item.sublabel}
                               </span>
                             </button>
@@ -493,16 +425,16 @@ export function GovHeader({
           <button
             type="button"
             onClick={onOpenOfficerPortal}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[3px] border px-3 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[40px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-[2px] border px-3 text-[13px] font-semibold transition-colors ${
               authUser
-                ? 'border-[#0D9488] bg-white text-[#115E59] hover:bg-[#F1F5F9]'
-                : 'border-[#0C2340] bg-white text-[#0C2340] hover:bg-[#F1F5F9]'
+                ? 'border-[#0F766E] bg-white text-[#0F766E] hover:bg-[#FAF9F6]'
+                : 'border-[#1C1917] bg-white text-[#1C1917] hover:bg-[#1C1917] hover:text-white'
             }`}
           >
             {authUser ? (
               <>
-                <span className="h-2 w-2 rounded-[1px] bg-[#0D9488] shrink-0" aria-hidden="true" />
-                <span className="hidden md:inline max-w-[135px] truncate">
+                <span className="h-2 w-2 bg-[#0F766E] shrink-0" aria-hidden="true" />
+                <span className="hidden md:inline max-w-[140px] truncate">
                   {authUser.districtNameTh ??
                     (authUser.provinceNameTh
                       ? authUser.provinceCode === '10'
@@ -513,10 +445,7 @@ export function GovHeader({
                 <span className="md:hidden">เจ้าหน้าที่</span>
               </>
             ) : (
-              <>
-                <Lock className="h-3.5 w-3.5 shrink-0 text-[#526071]" aria-hidden="true" />
-                <span>เจ้าหน้าที่</span>
-              </>
+              <span>สำหรับเจ้าหน้าที่</span>
             )}
           </button>
         </div>

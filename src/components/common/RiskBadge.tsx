@@ -23,28 +23,32 @@ interface RiskBadgeProps {
   compact?: boolean;
 }
 
+/**
+ * ป้ายระดับความเสี่ยงแบบ Editorial Typographic (ไร้สัญลักษณ์ Unicode ●■◆▲⬢★ และไร้แคปซูล)
+ * คงข้อความภาษาไทยกำกับคู่แถบสีเสมอเพื่อให้ผ่าน WCAG 1.4.1 และ 2.1 AA
+ */
 export function RiskBadge({
   level,
   dimension = 'R',
-  variant = 'solid',
+  variant = 'tinted',
   size = 'md',
   showLevelNumber = true,
   compact = false,
 }: RiskBadgeProps) {
   const sizeClass =
     size === 'sm'
-      ? 'px-2 py-0.5 text-xs gap-1.5'
+      ? 'text-[13px] gap-1.5'
       : size === 'lg'
-        ? 'px-2.5 py-1 text-sm gap-2 font-semibold'
-        : 'px-2 py-0.5 text-xs gap-1.5 font-medium';
+        ? 'text-[15px] gap-2 font-semibold'
+        : 'text-[13px] gap-1.5 font-semibold';
 
   if (level === null) {
     return (
       <span
-        className={`inline-flex items-center rounded-[2px] border border-[#CBD3DC] bg-[#F8F7F4] text-[#526071] leading-tight ${sizeClass}`}
+        className={`inline-flex items-center text-[#57534E] leading-snug ${sizeClass}`}
       >
         <span
-          className="inline-block h-2.5 w-2.5 shrink-0 border border-[#94A3B8]"
+          className="inline-block h-3.5 w-[4px] shrink-0 border border-[#94A3B8]"
           style={{
             backgroundImage:
               'repeating-linear-gradient(45deg, #E2E8F0, #E2E8F0 2px, #94A3B8 2px, #94A3B8 3.5px)',
@@ -63,12 +67,9 @@ export function RiskBadge({
   if (isSolid) {
     return (
       <span
-        className={`inline-flex items-center rounded-[2px] font-semibold leading-tight ${sizeClass}`}
+        className={`inline-flex items-center rounded-[2px] px-2 py-0.5 font-semibold leading-snug ${sizeClass}`}
         style={{ backgroundColor: style.badgeBg, color: style.badgeText }}
       >
-        <span aria-hidden="true" className="text-[0.85em]">
-          {style.symbol}
-        </span>
         <span className="tabular-nums">
           {showLevelNumber ? `ระดับ ${level} ` : ''}
           {compact ? style.shortLabelTh : style.labelTh}
@@ -78,15 +79,13 @@ export function RiskBadge({
   }
 
   return (
-    <span
-      className={`inline-flex items-center rounded-[2px] border border-[#D4DAE1] bg-white text-[#111827] leading-tight ${sizeClass}`}
-    >
+    <span className={`inline-flex items-center text-[#1C1917] leading-snug ${sizeClass}`}>
       <span
-        className="inline-block h-2.5 w-2.5 shrink-0 rounded-[1px]"
+        className="inline-block h-3.5 w-[4px] shrink-0 ring-1 ring-inset ring-black/15"
         style={{ backgroundColor: style.mapFill }}
         aria-hidden="true"
       />
-      <span className="tabular-nums font-medium">
+      <span className="tabular-nums">
         {showLevelNumber ? `ระดับ ${level} ` : ''}
         {compact ? style.shortLabelTh : style.labelTh}
       </span>

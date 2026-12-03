@@ -237,15 +237,15 @@ export function CompareProvincesModal({
                     const st = CAPACITY_LEVEL_STYLES[scoreToRiskLevel(val)];
                     return (
                       <td key={ev.province.dopaCode} className="py-2 px-3 tabular-nums">
-                        <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="font-bold text-[#115E59]">{val.toFixed(2)}</span>
-                          <span className="text-xs font-semibold" style={{ color: st.tintText }}>
-                            {st.symbol} {st.shortLabelTh}
+                        <div className="flex items-center justify-between text-[13px] mb-1">
+                          <span className="font-mono-data font-semibold text-[#0F766E]">{val.toFixed(2)}</span>
+                          <span className="text-[13px] font-semibold text-[#44403C]">
+                            {st.shortLabelTh}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className="h-[5px] w-full bg-[#EDEAE3] overflow-hidden">
                           <div
-                            className="h-full rounded-full"
+                            className="h-full"
                             style={{ width: `${(val / 5) * 100}%`, backgroundColor: st.mapFill }}
                           />
                         </div>
@@ -275,15 +275,15 @@ export function CompareProvincesModal({
                           <span className="text-xs text-slate-400">ไม่เข้าข่าย (N/A)</span>
                         ) : (
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-slate-900">{entry.score!.toFixed(2)}</span>
-                              <span className="font-semibold" style={{ color: st!.tintText }}>
-                                {st!.symbol} ระดับ {lvl}
+                            <div className="flex items-center justify-between text-[13px]">
+                              <span className="font-mono-data font-semibold text-[#1C1917]">{entry.score!.toFixed(2)}</span>
+                              <span className="font-semibold text-[#44403C]">
+                                ระดับ {lvl}
                               </span>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div className="h-[5px] w-full bg-[#EDEAE3] overflow-hidden">
                               <div
-                                className="h-full rounded-full"
+                                className="h-full"
                                 style={{
                                   width: `${(entry.score! / 5) * 100}%`,
                                   backgroundColor: st!.mapFill,

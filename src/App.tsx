@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Phone } from 'lucide-react';
 import { HAZARD_BY_ID, HAZARD_IDS } from './data/hazardCatalog.ts';
 import { SUB_INDICATOR_BY_ID } from './data/indicatorCatalog.ts';
 import { PROVINCE_BY_CODE, PROVINCES_RISK_DATA } from './data/provincesRiskData.ts';
@@ -589,7 +588,7 @@ export default function App() {
   }, [dbConnected, storageMode, activePeriod.labelTh]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
+    <div className="min-h-screen flex flex-col bg-white text-[#1C1917]">
       <GovHeader
         evaluations={evaluations}
         activeDimension={activeDimension}
@@ -640,47 +639,44 @@ export default function App() {
         {liveAnnouncement}
       </div>
 
-      <main
-        id="main-content"
-        className={`mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 ${
-          compareCodes.length > 0 ? 'pb-24' : 'pb-12'
-        }`}
-      >
-        {/* แถบแจ้งสถานะค่าทดลองรายอำเภอแบบเส้นขอบซ้าย 3px (ไร้พื้นสีพาสเทล) */}
-        {activeView !== 'districts' && sandboxStats.districtCount > 0 && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-[#D4DAE1] border-l-[3px] border-l-[#0D9488] bg-white px-4 py-2.5 text-xs text-[#111827]">
-            <span className="tabular-nums">
-              <strong className="text-[#115E59]">กำลังแสดงผลร่วมกับค่าทดลองรายอำเภอ:</strong>{' '}
-              {sandboxStats.districtCount} อำเภอ ใน {sandboxStats.provinceCount} จังหวัด (บันทึกเฉพาะในเบราว์เซอร์นี้)
-            </span>
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleChangeView('districts')}
-                className="font-semibold text-[#0C2340] underline"
-              >
-                กลับไปแก้รายอำเภอ
-              </button>
-              <button
-                type="button"
-                onClick={() => setSandboxDistrictMetrics({})}
-                className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1 font-semibold text-[#334155] hover:bg-[#F1F5F9]"
-              >
-                ล้างค่าทดลองทั้งหมด
-              </button>
-            </div>
+      {/* แถบแจ้งสถานะค่าทดลองรายอำเภอแบบเต็มความกว้าง */}
+      {activeView !== 'districts' && sandboxStats.districtCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DFD7] border-l-[4px] border-l-[#0F766E] bg-[#FAF9F6] px-4 sm:px-6 py-2.5 text-[13px] text-[#1C1917]">
+          <span className="tabular-nums">
+            <strong className="text-[#0F766E]">กำลังแสดงผลร่วมกับค่าทดลองรายอำเภอ:</strong>{' '}
+            {sandboxStats.districtCount} อำเภอ ใน {sandboxStats.provinceCount} จังหวัด (บันทึกเฉพาะในเบราว์เซอร์นี้)
+          </span>
+          <div className="flex items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleChangeView('districts')}
+              className="font-semibold text-[#1C1917] underline underline-offset-4"
+            >
+              กลับไปแก้รายอำเภอ
+            </button>
+            <button
+              type="button"
+              onClick={() => setSandboxDistrictMetrics({})}
+              className="rounded-[2px] border border-[#D6D2C8] bg-white px-2.5 py-1 text-[13px] font-semibold text-[#57534E] hover:text-[#1C1917]"
+            >
+              ล้างค่าทดลองทั้งหมด
+            </button>
           </div>
-        )}
+        </div>
+      )}
 
+      <main id="main-content" className={`w-full flex-1 ${compareCodes.length > 0 ? 'pb-20' : ''}`}>
         {activeView === 'map' && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-              <div className="lg:col-span-7 xl:col-span-8">
+          <div>
+            {/* Full-Bleed Split-Sheet: แผนที่ชิดซ้ายเต็มพื้นที่บนกระดาษอุ่น + แผงวิเคราะห์สีขาวชิดขวาคั่นเส้น 1px */}
+            <div className="flex flex-col lg:flex-row lg:items-start">
+              <div className="flex-1 min-w-0 bg-[#F3F2EE] lg:sticky lg:top-[72px]">
                 <ThailandRiskMap
                   evaluations={evaluations}
                   activeDimension={activeDimension}
                   activeLayer={activeLayer}
                   activeSubIndicator={activeSubIndicator}
+                  activePeriodLabelTh={activePeriod.labelTh}
                   selectedProvinceCode={selectedProvinceCode}
                   compareCodes={compareCodes}
                   regionFilter={regionFilter}
@@ -694,7 +690,7 @@ export default function App() {
                 />
               </div>
 
-              <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-[106px]">
+              <div className="w-full lg:w-[440px] xl:w-[490px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-[#E2DFD7]">
                 <ProvinceDetailPanel
                   evaluations={evaluations}
                   selectedEvaluation={selectedEvaluation}
@@ -745,105 +741,112 @@ export default function App() {
         )}
 
         {activeView === 'table' && (
-          <ProvinceRankingTable
-            evaluations={evaluations}
-            activeDimension={activeDimension}
-            activeLayer={activeLayer}
-            activeSubIndicator={activeSubIndicator}
-            activePeriodId={activePeriodId}
-            activePeriodLabelTh={activePeriod.labelTh}
-            regionFilter={regionFilter}
-            compareCodes={compareCodes}
-            onSelectProvince={handleSelectFromTable}
-            onToggleCompare={handleToggleCompare}
-          />
+          <div className="bg-white">
+            <ProvinceRankingTable
+              evaluations={evaluations}
+              activeDimension={activeDimension}
+              activeLayer={activeLayer}
+              activeSubIndicator={activeSubIndicator}
+              activePeriodId={activePeriodId}
+              activePeriodLabelTh={activePeriod.labelTh}
+              regionFilter={regionFilter}
+              compareCodes={compareCodes}
+              onSelectProvince={handleSelectFromTable}
+              onToggleCompare={handleToggleCompare}
+            />
+          </div>
         )}
 
         {activeView === 'districts' && (
-          <DistrictScoreWorkspace
-            periods={periods}
-            activePeriodId={activePeriodId}
-            provincesData={provincesData}
-            initialProvinceCode={selectedProvinceCode}
-            initialDistrictCode={selectedDistrictCode}
-            authUser={authUser}
-            csrfToken={csrfToken}
-            dbConnected={dbConnected}
-            sandboxMetricsByDistrict={sandboxDistrictMetrics}
-            onUpdateSandboxDistrict={handleUpdateSandboxDistrict}
-            onClearAllSandbox={() => setSandboxDistrictMetrics({})}
-            onChangePeriod={handleSelectPeriod}
-            onOpenOfficerLoginForDistrict={(pCode, dCode) =>
-              setOfficerPortalState({ open: true, provinceCode: pCode, districtCode: dCode })
-            }
-            onOpenOfficerQueue={() =>
-              setOfficerPortalState({ open: true, provinceCode: selectedProvinceCode, districtCode: selectedDistrictCode })
-            }
-            onJumpToProvinceOnMap={(pCode) => {
-              setSelectedProvinceCode(pCode);
-              handleChangeView('map');
-            }}
-            onDataMutated={handleDataMutated}
-            onProvinceDistrictsLoaded={handleProvinceDistrictsLoaded}
-            onAnnounce={(msg) => setAnnouncementOverride(msg)}
-          />
+          <div className="bg-white">
+            <DistrictScoreWorkspace
+              periods={periods}
+              activePeriodId={activePeriodId}
+              provincesData={provincesData}
+              initialProvinceCode={selectedProvinceCode}
+              initialDistrictCode={selectedDistrictCode}
+              authUser={authUser}
+              csrfToken={csrfToken}
+              dbConnected={dbConnected}
+              sandboxMetricsByDistrict={sandboxDistrictMetrics}
+              onUpdateSandboxDistrict={handleUpdateSandboxDistrict}
+              onClearAllSandbox={() => setSandboxDistrictMetrics({})}
+              onChangePeriod={handleSelectPeriod}
+              onOpenOfficerLoginForDistrict={(pCode, dCode) =>
+                setOfficerPortalState({ open: true, provinceCode: pCode, districtCode: dCode })
+              }
+              onOpenOfficerQueue={() =>
+                setOfficerPortalState({ open: true, provinceCode: selectedProvinceCode, districtCode: selectedDistrictCode })
+              }
+              onJumpToProvinceOnMap={(pCode) => {
+                setSelectedProvinceCode(pCode);
+                handleChangeView('map');
+              }}
+              onDataMutated={handleDataMutated}
+              onProvinceDistrictsLoaded={handleProvinceDistrictsLoaded}
+              onAnnounce={(msg) => setAnnouncementOverride(msg)}
+            />
+          </div>
         )}
       </main>
 
-      <footer className="border-t border-[#D4DAE1] bg-white text-[#526071]">
-        <div className="mx-auto max-w-[1440px] px-4 py-6 space-y-4">
-          <p className="border-l-2 border-[#0C2340] pl-3.5 text-xs leading-relaxed text-[#334155]">
-            <strong className="text-[#0C2340]">คำชี้แจงการใช้ข้อมูล:</strong>{' '}
-            ข้อมูลในระบบนี้จัดทำขึ้นจากค่าฐานจำลองเชิงสถิติ 77 จังหวัด 928 อำเภอ/เขต ตามกรอบแผนการป้องกันและบรรเทาสาธารณภัยแห่งชาติ พ.ศ. 2564-2570
+      <footer className="border-t border-[#E2DFD7] bg-[#FAF9F6] text-[#57534E]">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-8 space-y-5">
+          <p className="border-l-2 border-[#1C1917] pl-4 text-[13px] leading-relaxed text-[#44403C] max-w-4xl">
+            <strong className="text-[#1C1917]">คำชี้แจงการใช้ข้อมูล:</strong>{' '}
+            ข้อมูลในระบบนี้จัดทำขึ้นจากค่าฐานจำลองเชิงสถิติ 77 จังหวัด 928 อำเภอ/เขต ตามกรอบแผนการป้องกันและบรรเทาสาธารณภัยแห่งชาติ พ.ศ. 2564–2570
             เพื่อใช้ประกอบการวางแผนและเตรียมพร้อม มิใช่ประกาศเขตพื้นที่ประสบสาธารณภัยหรือคำสั่งอพยพตามกฎหมาย
             หากพบเหตุฉุกเฉินโปรดแจ้งสายด่วนนิรภัย ปภ.{' '}
-            <a href="tel:1784" className="font-bold text-[#0C2340] underline tabular-nums">
+            <a href="tel:1784" className="font-bold text-[#1C1917] underline tabular-nums">
               1784
             </a>{' '}
             หรือเจ็บป่วยฉุกเฉิน สพฉ.{' '}
-            <a href="tel:1669" className="font-bold text-[#0C2340] underline tabular-nums">
+            <a href="tel:1669" className="font-bold text-[#1C1917] underline tabular-nums">
               1669
             </a>{' '}
             ตลอด 24 ชั่วโมง
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EE] pt-4 text-xs">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#526071] tabular-nums">
-              <span>ไม่เก็บคุกกี้ติดตามหน้าสาธารณะ (PDPA) · มาตรฐานสี WCAG 2.1 AA</span>
-              <span>·</span>
-              <span className="font-medium text-[#111827]">{footerStorageText}</span>
-              <span>·</span>
-              <span>ขอบเขต 77 จังหวัด กรมการปกครอง</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2DFD7] pt-4 text-[13px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#57534E] tabular-nums">
+              <span>ไม่เก็บคุกกี้ติดตามหน้าสาธารณะ (PDPA)</span>
+              <span aria-hidden="true" className="text-[#D6D2C8]">
+                /
+              </span>
+              <span>WCAG 2.1 AA</span>
+              <span aria-hidden="true" className="text-[#D6D2C8]">
+                /
+              </span>
+              <span className="font-semibold text-[#1C1917]">{footerStorageText}</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-5">
               <button
                 type="button"
                 onClick={() => setMethodologyOpen(true)}
-                className="font-semibold text-[#0C2340] hover:underline"
+                className="font-semibold text-[#1C1917] underline underline-offset-4 decoration-[#D6D2C8] hover:decoration-[#1C1917]"
               >
                 ระเบียบวิธีและตัวชี้วัด
               </button>
               <button
                 type="button"
                 onClick={() => setChangelogOpen(true)}
-                className="font-medium text-[#334155] hover:text-[#0C2340] hover:underline"
+                className="text-[#57534E] hover:text-[#1C1917] hover:underline underline-offset-4"
               >
                 ประวัติการปรับปรุง
               </button>
               <button
                 type="button"
                 onClick={() => setReportState({ open: true })}
-                className="font-medium text-[#334155] hover:text-[#0C2340] hover:underline"
+                className="text-[#57534E] hover:text-[#1C1917] hover:underline underline-offset-4"
               >
                 แจ้งข้อมูลคลาดเคลื่อน
               </button>
               <a
                 href="tel:1784"
-                className="inline-flex items-center gap-1 rounded-[3px] bg-[#0C2340] px-2.5 py-1 font-semibold text-white hover:bg-[#17375E] tabular-nums"
+                className="font-mono-data font-semibold text-[#1C1917] hover:underline"
               >
-                <Phone className="h-3 w-3" aria-hidden="true" />
-                <span>สายด่วน 1784</span>
+                สายด่วน 1784
               </a>
             </div>
           </div>

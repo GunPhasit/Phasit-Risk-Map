@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-atlas-paper: #F8F7F4;
-  --color-atlas-surface: #FFFFFF;
-  --color-atlas-ink: #111827;
-  --color-atlas-navy: #0C2340;
-  --color-atlas-navy-hover: #17375E;
-  --color-atlas-muted: #526071;
-  --color-atlas-rule: #D4DAE1;
-  --color-atlas-rule-soft: #E5E9EE;
-  --color-atlas-sea: #EDF1F4;
-  --color-atlas-link: #1D4ED8;
+  --font-sans: "Sarabun", "TH Sarabun New", "Tahoma", system-ui, sans-serif;
+  --font-serif: "Noto Serif Thai", "Angsana New", Georgia, serif;
+  --font-mono: "IBM Plex Mono", "Sarabun", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-sheet-paper: #F3F2EE;
+  --color-sheet-tint: #FAF9F6;
+  --color-sheet-white: #FFFFFF;
+  --color-ink-primary: #1C1917;
+  --color-ink-secondary: #57534E;
+  --color-ink-navy: #1B365D;
+  --color-rule-strong: #D6D2C8;
+  --color-rule-hair: #E2DFD7;
+  --color-rule-soft: #EDEAE3;
 }
 
 @layer base {
@@ -22,34 +24,39 @@
   }
 
   body {
-    background-color: #F8F7F4;
-    color: #111827;
-    font-feature-settings: "tnum" on;
-    line-height: 1.55;
+    background-color: #FFFFFF;
+    color: #1C1917;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid #0C2340;
+    outline: 2px solid #1C1917;
     outline-offset: 2px;
   }
 }
 
-/* แผ่นข้อมูลเรียบคมสไตล์ Editorial National Atlas — ไร้เงาฟุ้ง ไร้การ์ดมนแบบ SaaS */
-.atlas-plate {
-  background-color: #FFFFFF;
-  border: 1px solid #D4DAE1;
-  border-radius: 2px;
+/* 3 เสียงตัวอักษรแบบสิ่งพิมพ์และฐานข้อมูลไทย */
+.font-editorial {
+  font-family: var(--font-serif);
 }
 
-.atlas-callout {
-  background-color: #FFFFFF;
-  border: 1px solid #111827;
-  border-radius: 2px;
-  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.12);
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* กล่องข้อมูลลอยเฉพาะ Tooltip และ Popover ค้นหา */
+.atlas-callout {
+  background-color: #FFFFFF;
+  border: 1px solid #1C1917;
+  border-radius: 2px;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.12);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -61,12 +68,12 @@
   scrollbar-width: none;
 }
 
-/* สไลเดอร์แบบเส้นบางคมสไตล์เครื่องมือวิทยาศาสตร์/ราชการ */
+/* แถบเลื่อนเส้นบางคมสำหรับปรับคะแนน */
 input[type="range"].atlas-range {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  background: #D4DAE1;
+  height: 3px;
+  background: #D6D2C8;
   border-radius: 1px;
   cursor: pointer;
 }
@@ -74,29 +81,29 @@ input[type="range"].atlas-range {
 input[type="range"].atlas-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 2px;
-  background: #0C2340;
+  width: 13px;
+  height: 13px;
+  border-radius: 1px;
+  background: #1C1917;
   border: 1px solid #FFFFFF;
-  box-shadow: 0 0 0 1px #0C2340;
+  box-shadow: 0 0 0 1px #1C1917;
 }
 
 input[type="range"].atlas-range.atlas-range-cap::-webkit-slider-thumb {
-  background: #0D9488;
-  box-shadow: 0 0 0 1px #0D9488;
+  background: #0F766E;
+  box-shadow: 0 0 0 1px #0F766E;
 }
 
 input[type="range"].atlas-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 2px;
-  background: #0C2340;
+  width: 13px;
+  height: 13px;
+  border-radius: 1px;
+  background: #1C1917;
   border: 1px solid #FFFFFF;
 }
 
 input[type="range"].atlas-range.atlas-range-cap::-moz-range-thumb {
-  background: #0D9488;
+  background: #0F766E;
 }
 
 @media (prefers-reduced-motion: reduce) {

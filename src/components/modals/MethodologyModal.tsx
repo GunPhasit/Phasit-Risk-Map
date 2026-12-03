@@ -310,10 +310,10 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                         style={{ backgroundColor: st.tintBg, borderColor: st.tintBorder }}
                       >
                         <span
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold"
+                          className="font-mono-data inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] text-xs font-semibold"
                           style={{ backgroundColor: st.badgeBg, color: st.badgeText }}
                         >
-                          {st.symbol}
+                          {lvl}
                         </span>
                         <div>
                           <p className="font-bold text-slate-900 tabular-nums">
@@ -341,13 +341,13 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                         style={{ backgroundColor: st.tintBg, borderColor: st.tintBorder }}
                       >
                         <span
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ring-1 ring-slate-900/10"
+                          className="font-mono-data inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] text-xs font-semibold ring-1 ring-black/10"
                           style={{
                             backgroundColor: st.mapFill,
-                            color: lvl <= 3 ? '#0F172A' : '#FFFFFF',
+                            color: lvl <= 3 ? '#1C1917' : '#FFFFFF',
                           }}
                         >
-                          {st.symbol}
+                          {lvl}
                         </span>
                         <div>
                           <p className="font-bold text-slate-900 tabular-nums">

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Phone } from 'lucide-react';
 import { CORE_HOTLINES, HAZARD_BY_ID, HAZARD_CATALOG } from '../../data/hazardCatalog.ts';
 import {
   CAPACITY_INDICATORS,
@@ -149,7 +148,7 @@ export function ProvinceDetailPanel({
     }
   };
 
-  // ==================== มุมมองเริ่มต้น: ภาพรวมระดับประเทศแบบบรรณาธิการ ====================
+  // ==================== มุมมองเริ่มต้น: ภาพรวมระดับประเทศแบบสิ่งพิมพ์ ====================
   if (!selectedEvaluation) {
     const dimMeta = MAP_DIMENSION_META[activeDimension];
     const subTitle =
@@ -164,26 +163,26 @@ export function ProvinceDetailPanel({
     return (
       <aside
         aria-label="สรุปภาพรวมความเสี่ยงสาธารณภัยระดับประเทศ"
-        className="atlas-plate flex flex-col divide-y divide-[#E5E9EE]"
+        className="flex flex-col divide-y divide-[#EDEAE3] bg-white"
       >
-        <div className="p-5">
-          <p className="text-xs font-semibold text-[#526071] tabular-nums">
-            ภาพรวม 77 จังหวัด · {activePeriodLabelTh}
+        <div className="px-5 sm:px-6 py-6">
+          <p className="text-[13px] text-[#57534E] tabular-nums">
+            ภาพรวม 77 จังหวัด / {activePeriodLabelTh}
           </p>
-          <h2 className="mt-1 text-lg font-bold tracking-[-0.015em] text-[#0C2340] leading-snug">
+          <h2 className="font-editorial mt-1.5 text-[22px] font-bold tracking-[-0.015em] text-[#1C1917] leading-snug">
             {subTitle}
           </h2>
-          <p className="mt-1.5 text-[13px] text-[#526071] leading-relaxed">
+          <p className="mt-2 text-[14px] text-[#57534E] leading-relaxed">
             เลือกจังหวัดบนแผนที่เพื่อดูรายละเอียด 4 ปัจจัย ข้อมูลรายอำเภอ และจำลองแผนเพิ่มศักยภาพ
           </p>
         </div>
 
-        {/* ค่าเฉลี่ย 4 ปัจจัยแบบตารางเส้นบาง (ไร้กล่องพาสเทล) */}
+        {/* ค่าเฉลี่ย 4 ปัจจัยแบบเส้นคั่นบาง (ไร้กล่องการ์ด) */}
         <div>
-          <p className="px-5 pt-3.5 pb-2 text-xs font-semibold text-[#526071]">
-            ค่าเฉลี่ยระดับประเทศทั้ง 4 ปัจจัย (คลิกเพื่อสลับแผนที่)
+          <p className="px-5 sm:px-6 pt-4 pb-2 text-[13px] text-[#57534E]">
+            ค่าเฉลี่ยระดับประเทศทั้ง 4 ปัจจัย (คลิกเพื่อสลับมิติบนแผนที่)
           </p>
-          <div className="grid grid-cols-4 divide-x divide-[#E5E9EE] border-t border-[#E5E9EE] text-center">
+          <div className="grid grid-cols-4 divide-x divide-[#EDEAE3] border-t border-[#E2DFD7] text-center">
             {(
               [
                 { dim: 'H' as const, label: 'ภัยคุกคาม', val: nationalSummary.avgH, isCap: false },
@@ -203,14 +202,14 @@ export function ProvinceDetailPanel({
                   type="button"
                   onClick={() => onChangeDimension(box.dim, null)}
                   style={{ borderTopColor: accent }}
-                  className={`border-t-[3px] py-3 px-1.5 transition-colors ${
-                    active ? 'bg-[#F1F5F9]' : 'bg-white hover:bg-[#F8F7F4]'
+                  className={`border-t-[3px] py-3.5 px-1.5 transition-colors ${
+                    active ? 'bg-[#F3F2EE]' : 'bg-white hover:bg-[#FAF9F6]'
                   }`}
                 >
-                  <p className="text-xs text-[#526071]">{box.label}</p>
+                  <p className="text-[13px] text-[#57534E]">{box.label}</p>
                   <p
-                    className={`mt-1 text-lg font-bold tabular-nums leading-none ${
-                      box.isCap ? 'text-[#115E59]' : 'text-[#0C2340]'
+                    className={`font-mono-data mt-1 text-[19px] font-semibold leading-none ${
+                      box.isCap ? 'text-[#0F766E]' : 'text-[#1C1917]'
                     }`}
                   >
                     {box.val.toFixed(2)}
@@ -221,18 +220,22 @@ export function ProvinceDetailPanel({
           </div>
         </div>
 
-        {/* การกระจายตัว 5 ระดับแบบแถวตัวเลขคมชัด */}
-        <div className="p-5 space-y-2.5">
-          <div className="flex items-baseline justify-between text-xs">
-            <span className="font-semibold text-[#111827]">
+        {/* การกระจายตัว 5 ระดับ */}
+        <div className="px-5 sm:px-6 py-5 space-y-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-[14px] font-semibold text-[#1C1917]">
               {isCapacityMode ? 'จำนวนจังหวัดตามระดับศักยภาพ' : 'จำนวนจังหวัดตามระดับความเสี่ยง'}
             </span>
-            <span className="text-[#526071] tabular-nums">
-              เฉลี่ย <strong className="text-[#0C2340]">{nationalSummary.avgScore.toFixed(2)}</strong> / 5.00
+            <span className="text-[13px] text-[#57534E]">
+              เฉลี่ย{' '}
+              <strong className="font-mono-data text-[#1C1917]">
+                {nationalSummary.avgScore.toFixed(2)}
+              </strong>{' '}
+              / 5.00
             </span>
           </div>
 
-          <ul className="divide-y divide-[#E5E9EE] border-y border-[#E5E9EE]">
+          <ul className="divide-y divide-[#EDEAE3] border-y border-[#E2DFD7]">
             {RISK_LEVEL_LIST.slice()
               .reverse()
               .map((lvl) => {
@@ -242,26 +245,26 @@ export function ProvinceDetailPanel({
                 return (
                   <li
                     key={lvl}
-                    className="flex items-center justify-between gap-3 py-2 text-xs tabular-nums"
+                    className="flex items-center justify-between gap-3 py-2.5 text-[13px]"
                   >
                     <span className="inline-flex items-center gap-2 min-w-0">
                       <span
-                        className="h-3 w-3 shrink-0 rounded-[1px]"
+                        className="h-3.5 w-[4px] shrink-0 ring-1 ring-inset ring-black/15"
                         style={{ backgroundColor: st.mapFill }}
                         aria-hidden="true"
                       />
-                      <span className="font-medium text-[#111827]">
+                      <span className="font-semibold text-[#1C1917]">
                         ระดับ {lvl} {st.shortLabelTh}
                       </span>
                     </span>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <div className="w-20 h-1.5 bg-[#E5E9EE] overflow-hidden">
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="w-20 h-[4px] bg-[#EDEAE3]">
                         <div
                           className="h-full"
                           style={{ width: `${pct}%`, backgroundColor: st.mapFill }}
                         />
                       </div>
-                      <span className="w-12 text-right font-bold text-[#0C2340]">
+                      <span className="font-mono-data w-12 text-right text-xs font-semibold text-[#1C1917]">
                         {cnt} จว.
                       </span>
                     </div>
@@ -271,36 +274,35 @@ export function ProvinceDetailPanel({
           </ul>
         </div>
 
-        {/* ปุ่มเปิดแบบบันทึกคะแนน 928 อำเภอ (เรียบสงบแบบราชการ ไม่มีกล่องโปรโมตสีเข้ม) */}
-        <div className="p-5 space-y-2.5 bg-[#FAF9F7]">
-          <p className="text-xs font-semibold text-[#111827]">แบบบันทึกคะแนนรายอำเภอ (928 แห่ง)</p>
-          <p className="text-xs text-[#526071] leading-relaxed">
+        {/* ทางเข้าแบบบันทึกคะแนน 928 อำเภอ */}
+        <div className="px-5 sm:px-6 py-5 space-y-2.5 bg-[#FAF9F6]">
+          <h3 className="font-editorial text-[16px] font-bold text-[#1C1917]">
+            แบบบันทึกคะแนนรายอำเภอ (928 แห่ง)
+          </h3>
+          <p className="text-[13px] text-[#57534E] leading-relaxed">
             ปรับคะแนนตัวแปรครบ 23 รายการในระดับอำเภอและเขต เพื่อคำนวณผลรวมระดับจังหวัดตามเกณฑ์ 7 รูปแบบ
           </p>
           <button
             type="button"
             onClick={() => onOpenDistrictEditor('50')}
-            className="w-full rounded-[3px] border border-[#0C2340] bg-white px-3.5 py-2 text-xs font-semibold text-[#0C2340] hover:bg-[#0C2340] hover:text-white transition-colors"
+            className="mt-1 inline-flex items-center rounded-[2px] border border-[#1C1917] bg-white px-4 py-2 text-[13px] font-semibold text-[#1C1917] hover:bg-[#1C1917] hover:text-white transition-colors"
           >
             เปิดแบบบันทึกคะแนน 928 อำเภอ/เขต
           </button>
         </div>
 
-        {/* สายด่วน 24 ชม. แบบเส้นบางเรียบ */}
-        <div className="grid grid-cols-2 divide-x divide-[#E5E9EE]">
+        {/* สายด่วน 24 ชม. แบบตัวอักษรเรียบ (ไร้ไอคอนโทรศัพท์) */}
+        <div className="grid grid-cols-2 divide-x divide-[#EDEAE3]">
           {CORE_HOTLINES.map((h) => (
             <a
               key={h.number}
               href={`tel:${h.number}`}
-              className="flex items-center gap-2.5 px-4 py-3 hover:bg-[#F8F7F4] transition-colors"
+              className="px-5 sm:px-6 py-4 hover:bg-[#FAF9F6] transition-colors"
             >
-              <Phone className="h-4 w-4 text-[#526071] shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-[#0C2340] tabular-nums leading-none">
-                  {h.number}
-                </p>
-                <p className="truncate text-xs text-[#526071] mt-0.5">{h.agency}</p>
-              </div>
+              <p className="font-mono-data text-[18px] font-semibold text-[#1C1917] leading-none">
+                {h.number}
+              </p>
+              <p className="truncate text-[13px] text-[#57534E] mt-1">{h.agency}</p>
             </a>
           ))}
         </div>
@@ -308,7 +310,7 @@ export function ProvinceDetailPanel({
     );
   }
 
-  // ==================== มุมมองเจาะลึกรายจังหวัด (3 แท็บเรียบคม) ====================
+  // ==================== มุมมองเจาะลึกรายจังหวัด (Full-Height Editorial Sheet) ====================
   const province = selectedEvaluation.province;
   const provinceTitle = province.dopaCode === '10' ? province.nameTh : `จังหวัด${province.nameTh}`;
   const isCompared = compareCodes.includes(province.dopaCode);
@@ -361,10 +363,10 @@ export function ProvinceDetailPanel({
   return (
     <aside
       aria-label={`ข้อมูลความเสี่ยงเจาะลึก ${provinceTitle}`}
-      className="atlas-plate flex flex-col overflow-hidden"
+      className="flex flex-col bg-white"
     >
-      {/* แถบนำทางย้อนกลับ + ปุ่มเทียบ/แชร์ */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#E5E9EE] bg-[#FAF9F7] px-4 py-2 text-xs">
+      {/* แถบนำทางย้อนกลับ + เทียบ/แชร์ */}
+      <div className="flex items-center justify-between gap-2 border-b border-[#EDEAE3] px-5 sm:px-6 py-3 text-[13px]">
         <button
           type="button"
           onClick={() => {
@@ -372,7 +374,7 @@ export function ProvinceDetailPanel({
             setActiveTab('overview');
             onSelectProvince(null);
           }}
-          className="font-semibold text-[#0C2340] hover:underline"
+          className="font-semibold text-[#57534E] hover:text-[#1C1917]"
         >
           ← ภาพรวมประเทศ
         </button>
@@ -384,53 +386,54 @@ export function ProvinceDetailPanel({
             onClick={() => onToggleCompare(province.dopaCode)}
             className={`font-semibold transition-colors ${
               isCompared
-                ? 'text-[#0C2340] underline'
+                ? 'text-[#1C1917] underline underline-offset-4'
                 : compareFull
-                  ? 'text-[#94A3B8] cursor-not-allowed'
-                  : 'text-[#526071] hover:text-[#0C2340]'
+                  ? 'text-[#A8A29E] cursor-not-allowed'
+                  : 'text-[#57534E] hover:text-[#1C1917]'
             }`}
           >
             {isCompared ? `เทียบแล้ว (${compareCodes.length}/3)` : 'เปรียบเทียบ'}
           </button>
-          <span className="text-[#CBD3DC]" aria-hidden="true">
-            |
+          <span className="text-[#D6D2C8]" aria-hidden="true">
+            /
           </span>
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="font-semibold text-[#526071] hover:text-[#0C2340]"
+            className="font-semibold text-[#57534E] hover:text-[#1C1917]"
           >
             {copiedLink ? 'คัดลอกลิงก์แล้ว' : 'แชร์ลิงก์'}
           </button>
         </div>
       </div>
 
-      {/* ส่วนหัวจังหวัด: ชื่อ + ตัวเลขความเสี่ยงสุทธิขนาดสิ่งพิมพ์ */}
-      <div className="px-4 py-4 flex items-start justify-between gap-3">
+      {/* ส่วนหัวจังหวัด: ชื่อ Noto Serif Thai ขนาดใหญ่ + ตัวเลขคะแนนเด่น 38px */}
+      <div className="px-5 sm:px-6 py-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold tracking-[-0.015em] text-[#0C2340] leading-tight truncate">
+          <p className="text-[13px] text-[#57534E] tabular-nums">
+            {REGION6_LABELS[province.region6]} / อันดับที่ {selectedEvaluation.rank} จาก 77
+          </p>
+          <h2 className="font-editorial mt-1 text-[26px] sm:text-[28px] font-bold tracking-[-0.015em] text-[#1C1917] leading-tight">
             {provinceTitle}
           </h2>
-          <p className="mt-1 text-xs text-[#526071] tabular-nums">
-            {REGION6_LABELS[province.region6]} · อันดับที่ {selectedEvaluation.rank} จาก 77 จังหวัด
-          </p>
+          <div className="mt-2">
+            <RiskBadge level={heroLevel} variant="tinted" size="md" compact />
+          </div>
         </div>
 
-        <div className="flex flex-col items-end shrink-0 tabular-nums">
+        <div className="flex flex-col items-end shrink-0 pt-2">
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-[#0C2340] leading-none">
+            <span className="font-editorial text-[38px] font-bold tracking-tight text-[#1C1917] leading-none tabular-nums">
               {heroScore !== null ? heroScore.toFixed(2) : 'N/A'}
             </span>
-            <span className="text-xs text-[#64748B]">/ 5</span>
+            <span className="font-mono-data text-xs text-[#78716C]">/5</span>
           </div>
-          <div className="mt-1.5">
-            <RiskBadge level={heroLevel} variant="solid" size="sm" compact />
-          </div>
+          <span className="mt-1 text-[13px] text-[#57534E]">ความเสี่ยงสุทธิ</span>
         </div>
       </div>
 
-      {/* แถบ 4 ปัจจัย H/E/V/C แบบเส้นคม (สีเฉพาะแถบด้านบน 3px เท่านั้น) */}
-      <div className="grid grid-cols-4 divide-x divide-[#E5E9EE] border-y border-[#D4DAE1] text-center">
+      {/* แถบ 4 ปัจจัย H/E/V/C แบบตารางเส้นบาง */}
+      <div className="grid grid-cols-4 divide-x divide-[#EDEAE3] border-y border-[#E2DFD7] text-center">
         {(
           [
             {
@@ -462,14 +465,14 @@ export function ProvinceDetailPanel({
                 setActiveTab('overview');
               }}
               style={{ borderTopColor: st.mapFill }}
-              className={`border-t-[3px] py-2.5 px-1 transition-colors ${
-                isAct ? 'bg-[#F1F5F9]' : 'bg-white hover:bg-[#F8F7F4]'
+              className={`border-t-[3px] py-3 px-1 transition-colors ${
+                isAct ? 'bg-[#F3F2EE]' : 'bg-white hover:bg-[#FAF9F6]'
               }`}
             >
-              <p className="text-xs text-[#526071] leading-none">{item.label}</p>
+              <p className="text-[13px] text-[#57534E] leading-none">{item.label}</p>
               <p
-                className={`mt-1 text-base font-bold tabular-nums leading-none ${
-                  item.isCap ? 'text-[#115E59]' : 'text-[#0C2340]'
+                className={`font-mono-data mt-1.5 text-[17px] font-semibold leading-none ${
+                  item.isCap ? 'text-[#0F766E]' : 'text-[#1C1917]'
                 }`}
               >
                 {item.val.toFixed(2)}
@@ -483,7 +486,7 @@ export function ProvinceDetailPanel({
       <div
         role="tablist"
         aria-label="หมวดข้อมูลรายละเอียดจังหวัด"
-        className="grid grid-cols-3 border-b border-[#D4DAE1] bg-[#FAF9F7]"
+        className="grid grid-cols-3 border-b border-[#E2DFD7] bg-[#FAF9F6]"
       >
         {(
           [
@@ -509,12 +512,12 @@ export function ProvinceDetailPanel({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`border-b-2 px-2 py-2.5 text-xs sm:text-[13px] font-semibold transition-colors tabular-nums ${
+              className={`border-b-2 min-h-[42px] px-2 py-2.5 text-[14px] transition-colors tabular-nums ${
                 active
                   ? tab.id === 'simulate'
-                    ? 'border-[#0D9488] text-[#115E59] bg-white'
-                    : 'border-[#0C2340] text-[#0C2340] bg-white'
-                  : 'border-transparent text-[#526071] hover:text-[#111827]'
+                    ? 'border-[#0F766E] font-bold text-[#0F766E] bg-white'
+                    : 'border-[#1C1917] font-bold text-[#1C1917] bg-white'
+                  : 'border-transparent text-[#57534E] hover:text-[#1C1917]'
               }`}
             >
               {tab.label}
@@ -523,74 +526,78 @@ export function ProvinceDetailPanel({
         })}
       </div>
 
-      {/* เนื้อหาแท็บ */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 max-h-[530px]">
+      {/* เนื้อหาแท็บ (เลื่อนไหลตามหน้าเว็บธรรมชาติ ไร้กล่องสกรอลล์ซ้อน) */}
+      <div className="px-5 sm:px-6 py-5 space-y-5">
         {activeTab === 'overview' && (
           <>
-            <p className="text-[13px] leading-relaxed text-[#334155]">
+            <p className="text-[14px] leading-relaxed text-[#44403C]">
               {selectedEvaluation.summaryTh}
             </p>
 
-            <div className="flex items-center justify-between border-y border-[#E5E9EE] py-2.5 text-xs">
-              <span className="text-[#526071]">แบบบันทึกตัวแปรระดับ{unit}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[#EDEAE3] py-3 text-[13px]">
+              <span className="text-[#57534E]">แบบบันทึกตัวแปรระดับ{unit}</span>
               <button
                 type="button"
                 onClick={() => onOpenDistrictEditor(province.dopaCode)}
-                className="font-semibold text-[#0C2340] underline hover:text-[#1D4ED8]"
+                className="font-semibold text-[#1C1917] underline underline-offset-4 hover:text-[#1B365D]"
               >
                 กรอกคะแนนราย{unit}ของ{provinceTitle} →
               </button>
             </div>
 
-            {/* Accordion 4 ปัจจัยเส้นบางเรียบ (ไร้กล่องซ้อน) */}
-            <div className="divide-y divide-[#E5E9EE] border-y border-[#D4DAE1]">
+            {/* Accordion 4 ปัจจัยเส้นบาง (ใช้ + / − แทน Chevron Lucide) */}
+            <div className="divide-y divide-[#EDEAE3] border-y border-[#E2DFD7]">
               {/* ภัยคุกคาม 10 ประเภท */}
               <div>
                 <button
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 'H' ? 'C' : 'H')}
                   aria-expanded={openAccordion === 'H'}
-                  className="flex w-full items-center justify-between py-2.5 text-left hover:bg-[#F8F7F4]"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#FAF9F6]"
                 >
-                  <span className="text-[13px] font-semibold text-[#0C2340]">
+                  <span className="text-[14px] font-semibold text-[#1C1917]">
                     ภัยคุกคาม 10 ประเภท
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#0C2340] tabular-nums">
-                    {bd.hazardCompositeScore.toFixed(2)}
-                    {openAccordion === 'H' ? (
-                      <ChevronUp className="h-4 w-4 text-[#64748B]" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-[#64748B]" />
-                    )}
+                  <span className="font-mono-data flex items-center gap-2.5 text-sm font-semibold text-[#1C1917]">
+                    <span>{bd.hazardCompositeScore.toFixed(2)}</span>
+                    <span aria-hidden="true" className="w-4 text-center text-[#78716C]">
+                      {openAccordion === 'H' ? '−' : '+'}
+                    </span>
                   </span>
                 </button>
                 {openAccordion === 'H' && (
-                  <div className="pb-3 pt-1 space-y-1.5">
+                  <div className="pb-3.5 pt-1 space-y-1.5">
                     {sortedHazards.map((h) => {
                       const entry = province.hazards[h.id];
                       const lvl = entry.score !== null ? scoreToRiskLevel(entry.score) : null;
                       const barColor =
                         lvl !== null ? RISK_LEVEL_STYLES[lvl].mapFill : NA_RISK_STYLE.mapFill;
-                      const isSel = activeLayer === h.id && (activeDimension === 'R' || activeDimension === 'H');
+                      const isSel =
+                        activeLayer === h.id && (activeDimension === 'R' || activeDimension === 'H');
                       return (
                         <button
                           key={h.id}
                           type="button"
                           onClick={() => onChangeLayer(h.id)}
-                          className={`flex w-full items-center gap-2.5 px-1.5 py-1 text-left transition-colors ${
-                            isSel ? 'bg-[#F1F5F9] font-semibold' : 'hover:bg-[#F8F7F4]'
+                          className={`flex w-full items-center gap-3 px-1.5 py-1.5 text-left transition-colors ${
+                            isSel ? 'bg-[#F3F2EE] font-semibold' : 'hover:bg-[#FAF9F6]'
                           }`}
                         >
-                          <span className="w-32 truncate text-xs text-[#111827]">{h.shortNameTh}</span>
-                          <div className="flex-1 h-1.5 bg-[#E5E9EE] overflow-hidden">
+                          <span className="w-36 truncate text-[13px] text-[#1C1917]">
+                            {h.shortNameTh}
+                          </span>
+                          <div className="flex-1 h-[5px] bg-[#EDEAE3]">
                             {entry.score !== null && (
                               <div
                                 className="h-full"
-                                style={{ width: `${(entry.score / 5) * 100}%`, backgroundColor: barColor }}
+                                style={{
+                                  width: `${(entry.score / 5) * 100}%`,
+                                  backgroundColor: barColor,
+                                }}
                               />
                             )}
                           </div>
-                          <span className="w-10 text-right text-xs font-bold text-[#0C2340] tabular-nums">
+                          <span className="font-mono-data w-11 text-right text-xs font-semibold text-[#1C1917]">
                             {entry.score !== null ? entry.score.toFixed(2) : 'N/A'}
                           </span>
                         </button>
@@ -606,22 +613,20 @@ export function ProvinceDetailPanel({
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 'C' ? 'H' : 'C')}
                   aria-expanded={openAccordion === 'C'}
-                  className="flex w-full items-center justify-between py-2.5 text-left hover:bg-[#F8F7F4]"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#FAF9F6]"
                 >
-                  <span className="text-[13px] font-semibold text-[#115E59]">
+                  <span className="text-[14px] font-semibold text-[#0F766E]">
                     ศักยภาพความพร้อม (5 ตัวชี้วัด)
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#115E59] tabular-nums">
-                    {bd.effectiveCapacityScore.toFixed(2)}
-                    {openAccordion === 'C' ? (
-                      <ChevronUp className="h-4 w-4 text-[#64748B]" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-[#64748B]" />
-                    )}
+                  <span className="font-mono-data flex items-center gap-2.5 text-sm font-semibold text-[#0F766E]">
+                    <span>{bd.effectiveCapacityScore.toFixed(2)}</span>
+                    <span aria-hidden="true" className="w-4 text-center text-[#78716C]">
+                      {openAccordion === 'C' ? '−' : '+'}
+                    </span>
                   </span>
                 </button>
                 {openAccordion === 'C' && (
-                  <div className="pb-3 pt-1 space-y-1.5">
+                  <div className="pb-3.5 pt-1 space-y-1.5">
                     {CAPACITY_INDICATORS.map((ind) => {
                       const val = bd.effectiveCapacityIndicators[ind.id];
                       const st = CAPACITY_LEVEL_STYLES[scoreToRiskLevel(val)];
@@ -631,20 +636,20 @@ export function ProvinceDetailPanel({
                           key={ind.id}
                           type="button"
                           onClick={() => onChangeDimension('C', ind.id)}
-                          className={`flex w-full items-center gap-2.5 px-1.5 py-1 text-left transition-colors ${
-                            activeSub ? 'bg-[#F1F5F9] font-semibold' : 'hover:bg-[#F8F7F4]'
+                          className={`flex w-full items-center gap-3 px-1.5 py-1.5 text-left transition-colors ${
+                            activeSub ? 'bg-[#F3F2EE] font-semibold' : 'hover:bg-[#FAF9F6]'
                           }`}
                         >
-                          <span className="w-36 truncate text-xs text-[#111827]">
+                          <span className="w-36 truncate text-[13px] text-[#1C1917]">
                             {ind.shortNameTh}
                           </span>
-                          <div className="flex-1 h-1.5 bg-[#E5E9EE] overflow-hidden">
+                          <div className="flex-1 h-[5px] bg-[#EDEAE3]">
                             <div
                               className="h-full"
                               style={{ width: `${(val / 5) * 100}%`, backgroundColor: st.mapFill }}
                             />
                           </div>
-                          <span className="w-10 text-right text-xs font-bold text-[#115E59] tabular-nums">
+                          <span className="font-mono-data w-11 text-right text-xs font-semibold text-[#0F766E]">
                             {val.toFixed(2)}
                           </span>
                         </button>
@@ -660,22 +665,20 @@ export function ProvinceDetailPanel({
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 'E' ? 'H' : 'E')}
                   aria-expanded={openAccordion === 'E'}
-                  className="flex w-full items-center justify-between py-2.5 text-left hover:bg-[#F8F7F4]"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#FAF9F6]"
                 >
-                  <span className="text-[13px] font-semibold text-[#0C2340]">
+                  <span className="text-[14px] font-semibold text-[#1C1917]">
                     ความล่อแหลม (4 ตัวชี้วัด)
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#0C2340] tabular-nums">
-                    {bd.exposureScore.toFixed(2)}
-                    {openAccordion === 'E' ? (
-                      <ChevronUp className="h-4 w-4 text-[#64748B]" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-[#64748B]" />
-                    )}
+                  <span className="font-mono-data flex items-center gap-2.5 text-sm font-semibold text-[#1C1917]">
+                    <span>{bd.exposureScore.toFixed(2)}</span>
+                    <span aria-hidden="true" className="w-4 text-center text-[#78716C]">
+                      {openAccordion === 'E' ? '−' : '+'}
+                    </span>
                   </span>
                 </button>
                 {openAccordion === 'E' && (
-                  <div className="pb-3 pt-1 space-y-1.5">
+                  <div className="pb-3.5 pt-1 space-y-1.5">
                     {EXPOSURE_INDICATORS.map((ind) => {
                       const val = province.exposureIndicators[ind.id];
                       const st = RISK_LEVEL_STYLES[scoreToRiskLevel(val)];
@@ -684,18 +687,18 @@ export function ProvinceDetailPanel({
                           key={ind.id}
                           type="button"
                           onClick={() => onChangeDimension('E', ind.id)}
-                          className="flex w-full items-center gap-2.5 px-1.5 py-1 text-left hover:bg-[#F8F7F4]"
+                          className="flex w-full items-center gap-3 px-1.5 py-1.5 text-left hover:bg-[#FAF9F6]"
                         >
-                          <span className="w-36 truncate text-xs text-[#111827]">
+                          <span className="w-36 truncate text-[13px] text-[#1C1917]">
                             {ind.shortNameTh}
                           </span>
-                          <div className="flex-1 h-1.5 bg-[#E5E9EE] overflow-hidden">
+                          <div className="flex-1 h-[5px] bg-[#EDEAE3]">
                             <div
                               className="h-full"
                               style={{ width: `${(val / 5) * 100}%`, backgroundColor: st.mapFill }}
                             />
                           </div>
-                          <span className="w-10 text-right text-xs font-bold text-[#0C2340] tabular-nums">
+                          <span className="font-mono-data w-11 text-right text-xs font-semibold text-[#1C1917]">
                             {val.toFixed(2)}
                           </span>
                         </button>
@@ -711,22 +714,20 @@ export function ProvinceDetailPanel({
                   type="button"
                   onClick={() => setOpenAccordion(openAccordion === 'V' ? 'H' : 'V')}
                   aria-expanded={openAccordion === 'V'}
-                  className="flex w-full items-center justify-between py-2.5 text-left hover:bg-[#F8F7F4]"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#FAF9F6]"
                 >
-                  <span className="text-[13px] font-semibold text-[#0C2340]">
+                  <span className="text-[14px] font-semibold text-[#1C1917]">
                     ความเปราะบาง (4 ตัวชี้วัด)
                   </span>
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#0C2340] tabular-nums">
-                    {bd.vulnerabilityScore.toFixed(2)}
-                    {openAccordion === 'V' ? (
-                      <ChevronUp className="h-4 w-4 text-[#64748B]" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-[#64748B]" />
-                    )}
+                  <span className="font-mono-data flex items-center gap-2.5 text-sm font-semibold text-[#1C1917]">
+                    <span>{bd.vulnerabilityScore.toFixed(2)}</span>
+                    <span aria-hidden="true" className="w-4 text-center text-[#78716C]">
+                      {openAccordion === 'V' ? '−' : '+'}
+                    </span>
                   </span>
                 </button>
                 {openAccordion === 'V' && (
-                  <div className="pb-3 pt-1 space-y-1.5">
+                  <div className="pb-3.5 pt-1 space-y-1.5">
                     {VULNERABILITY_INDICATORS.map((ind) => {
                       const val = province.vulnerabilityIndicators[ind.id];
                       const st = RISK_LEVEL_STYLES[scoreToRiskLevel(val)];
@@ -735,18 +736,18 @@ export function ProvinceDetailPanel({
                           key={ind.id}
                           type="button"
                           onClick={() => onChangeDimension('V', ind.id)}
-                          className="flex w-full items-center gap-2.5 px-1.5 py-1 text-left hover:bg-[#F8F7F4]"
+                          className="flex w-full items-center gap-3 px-1.5 py-1.5 text-left hover:bg-[#FAF9F6]"
                         >
-                          <span className="w-36 truncate text-xs text-[#111827]">
+                          <span className="w-36 truncate text-[13px] text-[#1C1917]">
                             {ind.shortNameTh}
                           </span>
-                          <div className="flex-1 h-1.5 bg-[#E5E9EE] overflow-hidden">
+                          <div className="flex-1 h-[5px] bg-[#EDEAE3]">
                             <div
                               className="h-full"
                               style={{ width: `${(val / 5) * 100}%`, backgroundColor: st.mapFill }}
                             />
                           </div>
-                          <span className="w-10 text-right text-xs font-bold text-[#0C2340] tabular-nums">
+                          <span className="font-mono-data w-11 text-right text-xs font-semibold text-[#1C1917]">
                             {val.toFixed(2)}
                           </span>
                         </button>
@@ -757,33 +758,36 @@ export function ProvinceDetailPanel({
               </div>
             </div>
 
-            {/* ส่วนกางดูเพิ่มเติม: แนวโน้มรายงวด + จุดเฝ้าระวังรายอำเภอ */}
+            {/* แนวโน้มรายงวดและจุดเฝ้าระวังรายอำเภอ */}
             {(provinceTrend.length >= 2 || province.districtDiagnostics) && (
-              <details className="border-b border-[#E5E9EE] pb-3">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-semibold text-[#0C2340]">
+              <details className="group border-b border-[#EDEAE3] pb-4">
+                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between text-[14px] font-semibold text-[#1C1917]">
                   <span>แนวโน้มรายงวดและจุดเฝ้าระวังราย{unit}</span>
-                  <ChevronDown className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                  <span aria-hidden="true" className="font-mono-data w-4 text-center text-sm text-[#78716C]">
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
                 </summary>
                 <div className="mt-3 space-y-3">
                   {province.districtDiagnostics && (
-                    <div className="grid grid-cols-2 divide-x divide-[#E5E9EE] border border-[#E5E9EE] text-xs tabular-nums">
-                      <div className="p-2.5">
-                        <p className="text-[#526071]">ช่วงความเสี่ยงราย{unit}</p>
-                        <p className="font-bold text-[#0C2340]">
-                          {province.districtDiagnostics.riskMin.toFixed(2)} -{' '}
+                    <div className="grid grid-cols-2 divide-x divide-[#EDEAE3] border-y border-[#E2DFD7] py-2.5 text-[13px]">
+                      <div className="pr-3">
+                        <p className="text-[#57534E]">ช่วงความเสี่ยงราย{unit}</p>
+                        <p className="font-mono-data font-semibold text-[#1C1917]">
+                          {province.districtDiagnostics.riskMin.toFixed(2)}–
                           {province.districtDiagnostics.riskMax.toFixed(2)}
                         </p>
-                        <p className="text-[#526071] truncate mt-0.5">
+                        <p className="text-[#57534E] truncate mt-0.5">
                           สูงสุด: {province.districtDiagnostics.highestRiskDistrict.fullNameTh}
                         </p>
                       </div>
-                      <div className="p-2.5">
-                        <p className="text-[#526071]">ช่วงศักยภาพราย{unit}</p>
-                        <p className="font-bold text-[#115E59]">
-                          {province.districtDiagnostics.capacityMin.toFixed(2)} -{' '}
+                      <div className="pl-3">
+                        <p className="text-[#57534E]">ช่วงศักยภาพราย{unit}</p>
+                        <p className="font-mono-data font-semibold text-[#0F766E]">
+                          {province.districtDiagnostics.capacityMin.toFixed(2)}–
                           {province.districtDiagnostics.capacityMax.toFixed(2)}
                         </p>
-                        <p className="text-[#526071] truncate mt-0.5">
+                        <p className="text-[#57534E] truncate mt-0.5">
                           ควรเสริม: {province.districtDiagnostics.priorityCapacityDistrict.fullNameTh}
                         </p>
                       </div>
@@ -798,22 +802,25 @@ export function ProvinceDetailPanel({
               </details>
             )}
 
-            {/* ส่วนกางดูเพิ่มเติม: แนวทางปฏิบัติ 3 ระยะ และค่าเทียบเคียง */}
-            <details className="pb-1">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-semibold text-[#0C2340]">
+            {/* แนวทางปฏิบัติ 3 ระยะ และค่าเทียบเคียง */}
+            <details className="group pb-1">
+              <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-between text-[14px] font-semibold text-[#1C1917]">
                 <span>แนวทางปฏิบัติ 3 ระยะ และค่าเทียบเคียง</span>
-                <ChevronDown className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+                <span aria-hidden="true" className="font-mono-data w-4 text-center text-sm text-[#78716C]">
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
+                </span>
               </summary>
-              <div className="mt-3 space-y-3 text-xs">
+              <div className="mt-3 space-y-4 text-[13px]">
                 <div className="flex items-center gap-2">
-                  <label htmlFor="guidance-hazard-select" className="text-[#526071] shrink-0">
+                  <label htmlFor="guidance-hazard-select" className="text-[#57534E] shrink-0">
                     เลือกภัย:
                   </label>
                   <select
                     id="guidance-hazard-select"
                     value={currentGuidanceHazardId}
                     onChange={(e) => setGuidanceHazardOverride(e.target.value as HazardId)}
-                    className="flex-1 h-8 rounded-[3px] border border-[#CBD3DC] bg-white px-2 text-xs font-medium text-[#111827]"
+                    className="flex-1 h-9 rounded-[2px] border border-[#D6D2C8] bg-white px-2.5 text-[13px] font-medium text-[#1C1917]"
                   >
                     {HAZARD_CATALOG.map((h) => (
                       <option key={h.id} value={h.id}>
@@ -823,21 +830,21 @@ export function ProvinceDetailPanel({
                   </select>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {(
                     [
-                      { title: 'ก่อนเกิดภัย', items: currentGuidanceDef.guidance.before, accent: '#0C2340' },
+                      { title: 'ก่อนเกิดภัย', items: currentGuidanceDef.guidance.before, accent: '#1C1917' },
                       { title: 'ขณะเกิดภัย', items: currentGuidanceDef.guidance.during, accent: '#D97706' },
-                      { title: 'หลังเกิดภัย', items: currentGuidanceDef.guidance.after, accent: '#0D9488' },
+                      { title: 'หลังเกิดภัย', items: currentGuidanceDef.guidance.after, accent: '#0F766E' },
                     ] as const
                   ).map((phase) => (
                     <div
                       key={phase.title}
                       style={{ borderLeftColor: phase.accent }}
-                      className="border-l-2 pl-3 space-y-1"
+                      className="border-l-2 pl-3.5 space-y-1"
                     >
-                      <p className="font-semibold text-[#0C2340]">{phase.title}</p>
-                      <ul className="list-disc pl-4 space-y-0.5 text-[#334155] leading-relaxed">
+                      <p className="font-semibold text-[#1C1917]">{phase.title}</p>
+                      <ul className="list-disc pl-4 space-y-1 text-[#44403C] leading-relaxed">
                         {phase.items.map((line) => (
                           <li key={line}>{line}</li>
                         ))}
@@ -847,36 +854,40 @@ export function ProvinceDetailPanel({
                 </div>
 
                 {benchmarks && (
-                  <div className="grid grid-cols-3 divide-x divide-[#E5E9EE] border border-[#E5E9EE] text-center tabular-nums">
-                    <div className="p-2">
-                      <p className="text-[#526071]">จังหวัดนี้</p>
-                      <p className="font-bold text-[#0C2340]">
+                  <div className="grid grid-cols-3 divide-x divide-[#EDEAE3] border-y border-[#E2DFD7] py-2.5 text-center">
+                    <div>
+                      <p className="text-[#57534E]">จังหวัดนี้</p>
+                      <p className="font-mono-data text-sm font-semibold text-[#1C1917]">
                         {selectedEvaluation.score?.toFixed(2) ?? 'N/A'}
                       </p>
                     </div>
-                    <div className="p-2">
-                      <p className="text-[#526071]">เฉลี่ยภาค</p>
-                      <p className="font-bold text-[#111827]">{benchmarks.regionAvg.toFixed(2)}</p>
+                    <div>
+                      <p className="text-[#57534E]">เฉลี่ยภาค</p>
+                      <p className="font-mono-data text-sm font-semibold text-[#1C1917]">
+                        {benchmarks.regionAvg.toFixed(2)}
+                      </p>
                     </div>
-                    <div className="p-2">
-                      <p className="text-[#526071]">เฉลี่ยประเทศ</p>
-                      <p className="font-bold text-[#111827]">{benchmarks.countryAvg.toFixed(2)}</p>
+                    <div>
+                      <p className="text-[#57534E]">เฉลี่ยประเทศ</p>
+                      <p className="font-mono-data text-sm font-semibold text-[#1C1917]">
+                        {benchmarks.countryAvg.toFixed(2)}
+                      </p>
                     </div>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E5E9EE]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <button
                     type="button"
                     onClick={onOpenChangelog}
-                    className="font-medium text-[#0C2340] underline"
+                    className="font-semibold text-[#1C1917] underline underline-offset-4"
                   >
                     ประวัติการปรับปรุง
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenReportModal(provinceTitle)}
-                    className="font-medium text-[#526071] hover:text-[#111827] underline"
+                    className="text-[#57534E] hover:text-[#1C1917] underline underline-offset-4"
                   >
                     แจ้งข้อมูลคลาดเคลื่อน
                   </button>
@@ -901,44 +912,44 @@ export function ProvinceDetailPanel({
 
         {activeTab === 'simulate' && (
           <div className="space-y-4">
-            <div className="border border-[#D4DAE1] border-l-[3px] border-l-[#0D9488] bg-white p-3.5 space-y-3">
+            <div className="border-y border-[#E2DFD7] border-l-[3px] border-l-[#0F766E] pl-4 py-3 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#115E59]">
+                <span className="text-[14px] font-semibold text-[#0F766E]">
                   จำลองเพิ่มศักยภาพเฉพาะ{provinceTitle}
                 </span>
                 {bd.isSimulated && (
                   <button
                     type="button"
                     onClick={() => onUpdateCapacityOverride(province.dopaCode, null)}
-                    className="text-xs font-semibold text-[#0C2340] underline"
+                    className="text-[13px] font-semibold text-[#1C1917] underline underline-offset-4"
                   >
                     คืนค่าเริ่มต้น
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-[#E5E9EE] border-t border-[#E5E9EE] pt-2.5 text-center tabular-nums">
+              <div className="grid grid-cols-3 divide-x divide-[#EDEAE3] pt-1 text-center">
                 <div>
-                  <p className="text-xs text-[#526071]">เดิม</p>
-                  <p className="text-lg font-bold text-[#334155]">
+                  <p className="text-[13px] text-[#57534E]">เดิม</p>
+                  <p className="font-mono-data text-[20px] font-semibold text-[#57534E]">
                     {bd.baseDdpmScore !== null ? bd.baseDdpmScore.toFixed(2) : 'N/A'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#115E59]">หลังปรับแผน</p>
-                  <p className="text-lg font-bold text-[#0C2340]">
+                  <p className="text-[13px] font-semibold text-[#0F766E]">หลังปรับแผน</p>
+                  <p className="font-mono-data text-[20px] font-semibold text-[#1C1917]">
                     {bd.ddpmScore !== null ? bd.ddpmScore.toFixed(2) : 'N/A'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#526071]">ส่วนต่าง</p>
+                  <p className="text-[13px] text-[#57534E]">ส่วนต่าง</p>
                   <p
-                    className={`text-lg font-bold ${
+                    className={`font-mono-data text-[20px] font-semibold ${
                       bd.simulationDeltaR < 0
                         ? 'text-[#0F766E]'
                         : bd.simulationDeltaR > 0
                           ? 'text-[#DC2626]'
-                          : 'text-[#526071]'
+                          : 'text-[#57534E]'
                     }`}
                   >
                     {bd.simulationDeltaR > 0 ? '+' : ''}
@@ -948,9 +959,9 @@ export function ProvinceDetailPanel({
               </div>
 
               {bd.guardrailApplied && (
-                <p className="border-l-2 border-[#D97706] pl-2.5 text-xs text-[#334155]">
+                <p className="border-l-2 border-[#D97706] pl-3 text-[13px] text-[#44403C]">
                   ภัยคุกคามอยู่ในเกณฑ์สูงมาก ระบบคงคะแนนเฝ้าระวังขั้นต่ำไว้ที่{' '}
-                  <strong className="tabular-nums">{bd.guardrailFloor.toFixed(2)}</strong>
+                  <strong className="font-mono-data">{bd.guardrailFloor.toFixed(2)}</strong>
                 </p>
               )}
             </div>
@@ -959,31 +970,31 @@ export function ProvinceDetailPanel({
               <button
                 type="button"
                 onClick={applyPresetCellAndTraining}
-                className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0C2340] hover:bg-[#F1F5F9]"
+                className="rounded-[2px] border border-[#D6D2C8] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1C1917] hover:bg-[#FAF9F6]"
               >
                 เพิ่ม Cell Broadcast และอบรม (+1.0)
               </button>
               <button
                 type="button"
                 onClick={applyPresetModelProvince}
-                className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0C2340] hover:bg-[#F1F5F9]"
+                className="rounded-[2px] border border-[#D6D2C8] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1C1917] hover:bg-[#FAF9F6]"
               >
                 เกณฑ์จังหวัดต้นแบบ
               </button>
             </div>
 
-            <div className="divide-y divide-[#E5E9EE] border-y border-[#E5E9EE]">
+            <div className="divide-y divide-[#EDEAE3] border-y border-[#E2DFD7]">
               {CAPACITY_INDICATORS.map((ind) => {
                 const baseVal = province.capacityIndicators[ind.id];
                 const currentVal = bd.effectiveCapacityIndicators[ind.id];
                 const diff = +(currentVal - baseVal).toFixed(2);
                 return (
-                  <div key={ind.id} className="py-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <label htmlFor={`sim-slider-${ind.id}`} className="font-semibold text-[#111827]">
+                  <div key={ind.id} className="py-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[13px]">
+                      <label htmlFor={`sim-slider-${ind.id}`} className="font-semibold text-[#1C1917]">
                         {ind.shortNameTh}
                       </label>
-                      <span className="font-bold text-[#115E59] tabular-nums">
+                      <span className="font-mono-data text-xs font-semibold text-[#0F766E]">
                         {currentVal.toFixed(2)}
                         {diff !== 0 && (
                           <span className={`ml-1.5 ${diff > 0 ? 'text-[#0F766E]' : 'text-[#DC2626]'}`}>

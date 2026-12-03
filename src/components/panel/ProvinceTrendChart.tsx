@@ -36,14 +36,20 @@ export function ProvinceTrendChart({
 
   return (
     <div className="space-y-2 pt-1">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-        <span className="inline-flex items-center gap-1.5 text-[#334155]">
-          <span className="h-2 w-2 rounded-[1px] bg-[#DC2626]" aria-hidden="true" />
-          ความเสี่ยง {deltaR > 0 ? `+${deltaR.toFixed(2)}` : deltaR.toFixed(2)}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <span className="inline-flex items-center gap-2 text-[#44403C]">
+          <span className="h-3 w-[4px] bg-[#DC2626]" aria-hidden="true" />
+          ความเสี่ยง{' '}
+          <span className="font-mono-data text-xs font-semibold text-[#1C1917]">
+            {deltaR > 0 ? `+${deltaR.toFixed(2)}` : deltaR.toFixed(2)}
+          </span>
         </span>
-        <span className="inline-flex items-center gap-1.5 text-[#115E59]">
-          <span className="h-2 w-2 rounded-[1px] bg-[#0D9488]" aria-hidden="true" />
-          ศักยภาพ {deltaC > 0 ? `+${deltaC.toFixed(2)}` : deltaC.toFixed(2)}
+        <span className="inline-flex items-center gap-2 text-[#0F766E]">
+          <span className="h-3 w-[4px] bg-[#0F766E]" aria-hidden="true" />
+          ศักยภาพ{' '}
+          <span className="font-mono-data text-xs font-semibold text-[#0F766E]">
+            {deltaC > 0 ? `+${deltaC.toFixed(2)}` : deltaC.toFixed(2)}
+          </span>
         </span>
       </div>
 
@@ -62,7 +68,7 @@ export function ProvinceTrendChart({
                 x2={width - padRight}
                 y1={y}
                 y2={y}
-                stroke="#E2E8F0"
+                stroke="#E2DFD7"
                 strokeWidth="1"
                 strokeDasharray={tick === 3 ? '3 2' : undefined}
               />
@@ -70,7 +76,7 @@ export function ProvinceTrendChart({
                 x={padLeft - 6}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-[#526071] text-xs tabular-nums"
+                className="font-mono-data fill-[#57534E] text-xs"
               >
                 {tick}
               </text>
@@ -80,7 +86,7 @@ export function ProvinceTrendChart({
 
         <polyline
           fill="none"
-          stroke="#0D9488"
+          stroke="#0F766E"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -114,7 +120,7 @@ export function ProvinceTrendChart({
                   x2={cx}
                   y1={padTop - 2}
                   y2={height - padBottom + 2}
-                  stroke="#0C2340"
+                  stroke="#1C1917"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                 />
@@ -123,7 +129,7 @@ export function ProvinceTrendChart({
                 cx={cx}
                 cy={cyC}
                 r={active ? 4 : 3}
-                fill="#0D9488"
+                fill="#0F766E"
                 stroke="#FFFFFF"
                 strokeWidth="1.2"
               >
@@ -134,7 +140,7 @@ export function ProvinceTrendChart({
                 cy={cyR}
                 r={active ? 4.5 : 3.2}
                 fill="#DC2626"
-                stroke={active ? '#0C2340' : '#FFFFFF'}
+                stroke={active ? '#1C1917' : '#FFFFFF'}
                 strokeWidth={active ? '1.8' : '1.2'}
               >
                 <title>{`${pt.labelTh}: ความเสี่ยงสุทธิ ${pt.ddpmScore.toFixed(2)}`}</title>
@@ -144,7 +150,7 @@ export function ProvinceTrendChart({
                 y={height - 4}
                 textAnchor="middle"
                 className={`text-xs tabular-nums ${
-                  active ? 'fill-[#0C2340] font-bold' : 'fill-slate-500'
+                  active ? 'fill-[#1C1917] font-bold' : 'fill-[#57534E]'
                 }`}
               >
                 {shortCode}
@@ -154,7 +160,7 @@ export function ProvinceTrendChart({
         })}
       </svg>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-[13px] text-[#57534E]">
         คลิกจุดบนกราฟเพื่อสลับดูข้อมูลในงวดนั้น
       </p>
     </div>
