@@ -430,22 +430,22 @@ export function OfficerPortalModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="officer-portal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/55 p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[3px] border border-[#CBD3DC] bg-white shadow-xl">
         {/* ส่วนหัวพอร์ทัลเจ้าหน้าที่ */}
-        <div className="flex items-center justify-between gap-3 border-b-2 border-[#C89B3C] bg-[#0C2340] px-5 py-3.5 text-white">
+        <div className="flex items-center justify-between gap-3 border-b border-[#D4DAE1] border-t-[3px] border-t-[#0C2340] bg-[#FAF9F7] px-5 py-3.5 text-[#0C2340]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 shrink-0 text-[#0D9488]" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 id="officer-portal-title" className="truncate text-sm sm:text-base font-bold">
+              <h2 id="officer-portal-title" className="truncate text-sm sm:text-base font-bold text-[#0C2340]">
                 ระบบบริหารจัดการฐานข้อมูลและอนุมัติ (เจ้าหน้าที่ ปภ.)
               </h2>
-              <p className="text-xs text-slate-300 truncate">
-                ยืนยันตัวตน 2 ชั้น (TOTP) • จำกัดสิทธิ์เฉพาะอำเภอ/จังหวัด • บันทึกตรวจสอบ SHA-256
+              <p className="text-xs text-[#526071] truncate">
+                ยืนยันตัวตน 2 ชั้น (TOTP) · จำกัดสิทธิ์เฉพาะอำเภอ/จังหวัด · บันทึกตรวจสอบ SHA-256
               </p>
             </div>
           </div>
@@ -455,7 +455,7 @@ export function OfficerPortalModal({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1 rounded-lg bg-white/12 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-1 rounded-[3px] border border-[#CBD3DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0C2340] hover:bg-[#F1F5F9]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>ออกจากระบบ</span>
@@ -465,7 +465,7 @@ export function OfficerPortalModal({
               type="button"
               onClick={onClose}
               aria-label="ปิดหน้าต่างเจ้าหน้าที่"
-              className="rounded-lg p-1.5 text-slate-200 hover:bg-white/15"
+              className="rounded-[3px] p-1.5 text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -684,7 +684,7 @@ export function OfficerPortalModal({
                         setMfaStep(null);
                         setAuthError(null);
                       }}
-                      className="rounded-lg bg-[#0D9488] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0F766E]"
+                      className="rounded-[3px] bg-[#0F766E] px-3 py-2 text-xs font-semibold text-white hover:bg-[#115E59]"
                     >
                       ใช้บัญชีอำเภอนี้ (am_{demoPickerDist})
                     </button>
@@ -760,7 +760,7 @@ export function OfficerPortalModal({
                       authUser.districtCode ?? undefined,
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D9488] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E]"
+                  className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#115E59]"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>เปิดหน้ากรอกคะแนนรายอำเภอ</span>

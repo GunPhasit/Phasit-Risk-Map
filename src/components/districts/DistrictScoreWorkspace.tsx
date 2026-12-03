@@ -1,20 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Copy,
-  Database,
-  HelpCircle,
-  Lock,
-  Map as MapIcon,
-  RotateCcw,
-  Search,
-  Send,
-  ShieldCheck,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { Lock, Search, X } from 'lucide-react';
 import { HAZARD_CATALOG, HAZARD_IDS } from '../../data/hazardCatalog.ts';
 import {
   CAPACITY_INDICATORS,
@@ -212,7 +197,6 @@ export function DistrictScoreWorkspace({
   const [activePillar, setActivePillar] = useState<PillarTab>('H');
   const [openRubricKey, setOpenRubricKey] = useState<VariableKey | null>(null);
 
-  // รายการ 928 อำเภอจาก API (fallback จากชุดในเครื่องทันที)
   const [catalogItems, setCatalogItems] = useState<DistrictCatalogSummaryItem[]>(() =>
     buildFallbackDistrictCatalogSummary(activePeriodId),
   );
@@ -229,7 +213,6 @@ export function DistrictScoreWorkspace({
   } | null>(null);
   const [provinceProgress, setProvinceProgress] = useState<ProvinceProgressResponse | null>(null);
 
-  // ซิงก์เมื่อมีจังหวัด/อำเภอตั้งต้นส่งเข้ามาใหม่ (เช่น คลิกจากการค้นหาหรือแท็บรายอำเภอ)
   useEffect(() => {
     if (initialDistrictCode && DISTRICT_BY_CODE[initialDistrictCode]) {
       setSelectedDistrictCode(initialDistrictCode);
@@ -240,7 +223,6 @@ export function DistrictScoreWorkspace({
     }
   }, [initialProvinceCode, initialDistrictCode]);
 
-  // เมื่อเจ้าหน้าที่เข้าสู่ระบบแล้ว ให้สลับเป็นโหมดบันทึกฐานข้อมูลและพาไปอำเภอในเขตสิทธิ์
   useEffect(() => {
     if (authUser) {
       setEntryMode('officer');
@@ -254,7 +236,6 @@ export function DistrictScoreWorkspace({
     }
   }, [authUser]);
 
-  // โหลดแคตตาล็อก 928 อำเภอจาก API (ถ้าออนไลน์)
   useEffect(() => {
     let cancelled = false;
     fetchDistrictsCatalog(activePeriodId)
@@ -273,7 +254,6 @@ export function DistrictScoreWorkspace({
     };
   }, [activePeriodId]);
 
-  // โหลดข้อมูลทุกอำเภอของจังหวัดที่กำลังเลือก เพื่อคำนวณผลรวมระดับจังหวัดแบบแม่นยำ 7 โปรไฟล์
   const selectedDistrictMeta = DISTRICT_BY_CODE[selectedDistrictCode] ?? THAILAND_DISTRICTS_CATALOG[0];
   const selectedProvinceCode = selectedDistrictMeta.provinceCode;
   const selectedProvinceBase =
@@ -299,7 +279,6 @@ export function DistrictScoreWorkspace({
     };
   }, [selectedProvinceCode, activePeriodId, onProvinceDistrictsLoaded]);
 
-  // โหลดแถบความคืบหน้าสำหรับเจ้าหน้าที่ที่ล็อกอินแล้ว
   useEffect(() => {
     if (!authUser || !dbConnected) {
       setProvinceProgress(null);
@@ -332,7 +311,6 @@ export function DistrictScoreWorkspace({
     );
   }, [currentProvinceDistricts, selectedDistrictMeta.code]);
 
-  // รีเซ็ต officerDraft เมื่อเปลี่ยนอำเภอหรือเปลี่ยนงวด
   useEffect(() => {
     if (selectedDistrictBaselineEval) {
       setOfficerDraft(cloneMetrics(selectedDistrictBaselineEval.metrics));
@@ -345,7 +323,6 @@ export function DistrictScoreWorkspace({
     [periods, activePeriodId],
   );
 
-  // ค่าที่กำลังแก้ไขในฟอร์มตอนนี้
   const workingMetrics: DistrictMetricsPayload | null = useMemo(() => {
     if (!selectedDistrictBaselineEval) return null;
     if (entryMode === 'sandbox') {
@@ -362,7 +339,6 @@ export function DistrictScoreWorkspace({
     officerDraft,
   ]);
 
-  // ตรวจสิทธิ์การแก้ไขในโหมดเจ้าหน้าที่
   const officerCanEditSelected = useMemo(() => {
     if (entryMode !== 'officer') return true;
     if (!authUser) return false;
@@ -379,7 +355,6 @@ export function DistrictScoreWorkspace({
     return authUser.role === 'ddpm_central_admin';
   }, [entryMode, authUser, activePeriod, selectedDistrictMeta]);
 
-  // คำนวณสด 2 ระดับ: ระดับอำเภอ + ระดับจังหวัดต้นสังกัด (7 โปรไฟล์ P1-P6b)
   const liveImpact = useMemo(() => {
     if (!selectedDistrictBaselineEval || !workingMetrics || !selectedProvinceBase) return null;
 
@@ -469,7 +444,6 @@ export function DistrictScoreWorkspace({
     sandboxMetricsByDistrict,
   ]);
 
-  // กรองรายชื่อ 928 อำเภอฝั่งซ้าย
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return catalogItems.filter((item) => {
@@ -518,7 +492,6 @@ export function DistrictScoreWorkspace({
     [regionFilter],
   );
 
-  // ตรวจว่าจังหวัดชายฝั่งมีอำเภอติดทะเลหรือไม่ (สำหรับป้ายอธิบายสึนามิ)
   const coastalProvinceHasCoastalDistrict = useMemo(
     () => currentProvinceDistricts.some((d) => d.district.geoClass === 'coastal'),
     [currentProvinceDistricts],
@@ -662,7 +635,6 @@ export function DistrictScoreWorkspace({
       });
       onAnnounce(`ส่งคำขอปรับปรุงคะแนน${selectedDistrictMeta.fullNameTh}เรียบร้อยแล้ว`);
       await onDataMutated(activePeriodId);
-      // โหลดรายชื่อและ progress ใหม่
       fetchDistrictsCatalog(activePeriodId)
         .then((res) => setCatalogItems(res.districts))
         .catch(() => {});
@@ -687,8 +659,8 @@ export function DistrictScoreWorkspace({
   const isPrevPeriodAvailable = periods.findIndex((p) => p.periodId === activePeriodId) > 0;
   const hasSandboxForSelected = Boolean(sandboxMetricsByDistrict[selectedDistrictMeta.code]);
 
-  // ฟังก์ชันเรนเดอร์การ์ดตัวแปร 1 รายการ (ใช้ร่วมกันทั้ง H, E, V, C)
-  const renderVariableCard = (cfg: {
+  // แถวตารางกรอกคะแนนราชการ: Desktop เป็นแถวเดียวกระชับ (md+) / Mobile เรียง 2 บรรทัดกดง่าย (<md)
+  const renderScoreRow = (cfg: {
     group: PillarTab;
     key: VariableKey;
     titleTh: string;
@@ -705,202 +677,257 @@ export function DistrictScoreWorkspace({
       cfg.baseVal !== null && cfg.curVal !== null ? round2(cfg.curVal - cfg.baseVal) : 0;
     const isDirty = Math.abs(diff) >= 0.005;
     const isBigJump = Math.abs(diff) >= 1.5;
-    const level = cfg.curVal !== null ? scoreToRiskLevel(cfg.curVal) : null;
-    const style =
-      level !== null
-        ? isCap
-          ? CAPACITY_LEVEL_STYLES[level]
-          : RISK_LEVEL_STYLES[level]
-        : null;
 
-    const deltaColor = isCap
+    const rowAccentClass = isBigJump
+      ? 'border-l-[#D97706]'
+      : isDirty
+        ? isCap
+          ? 'border-l-[#0D9488]'
+          : 'border-l-[#0C2340]'
+        : 'border-l-transparent';
+
+    const deltaTextClass = isCap
       ? diff > 0
-        ? 'text-emerald-700 bg-emerald-50'
-        : 'text-amber-800 bg-amber-50'
+        ? 'text-[#115E59]'
+        : 'text-[#B45309]'
       : diff < 0
-        ? 'text-emerald-700 bg-emerald-50'
-        : 'text-rose-700 bg-rose-50';
+        ? 'text-[#115E59]'
+        : 'text-[#B91C1C]';
+
+    const isLocked = cfg.lockedNa || cfg.curVal === null;
 
     return (
       <div
         key={cfg.key}
-        className={`rounded-xl border p-4 space-y-3 transition-colors ${
-          isBigJump
-            ? 'border-amber-400 bg-amber-50/30'
-            : isDirty
-              ? isCap
-                ? 'border-teal-300 bg-teal-50/20'
-                : 'border-blue-300 bg-blue-50/20'
-              : 'border-slate-200/90 bg-white'
-        }`}
+        className={`border-l-[3px] bg-white transition-colors ${rowAccentClass}`}
       >
-        <div className="flex items-start justify-between gap-2">
+        <div className="px-4 py-2.5 md:grid md:grid-cols-[minmax(0,1fr)_54px_168px_72px_54px] xl:grid-cols-[minmax(0,1fr)_54px_168px_104px_72px_54px] md:items-center md:gap-2.5">
+          {/* คอลัมน์ 1: ชื่อตัวแปร น้ำหนัก และลิงก์เกณฑ์ประเมิน */}
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h4 className="text-sm font-semibold text-[#0C2340] leading-snug">{cfg.titleTh}</h4>
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 tabular-nums">
-                น้ำหนัก {cfg.weightPct}%
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="text-[13px] font-semibold text-[#111827] leading-snug">
+                {cfg.titleTh}
               </span>
+              <span className="text-xs text-[#526071] tabular-nums">{cfg.weightPct}%</span>
+              {rubric && (
+                <button
+                  type="button"
+                  onClick={() => setOpenRubricKey(rubricOpen ? null : cfg.key)}
+                  aria-expanded={rubricOpen}
+                  className={`text-xs font-medium underline underline-offset-2 transition-colors ${
+                    rubricOpen
+                      ? 'text-[#0C2340]'
+                      : 'text-[#526071] hover:text-[#0C2340]'
+                  }`}
+                >
+                  {rubricOpen ? 'ซ่อนเกณฑ์' : 'เกณฑ์'}
+                </button>
+              )}
             </div>
-            {cfg.baseVal !== null && (
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 tabular-nums">
-                <span>ค่าฐาน {cfg.baseVal.toFixed(2)}</span>
+            {cfg.extraNote && (
+              <p className="mt-0.5 text-xs text-[#526071] leading-snug">{cfg.extraNote}</p>
+            )}
+            {/* แสดงค่าฐานและผลต่างแบบย่อบนหน้าจอมือถือ */}
+            {!isLocked && cfg.baseVal !== null && (
+              <div className="mt-1 flex items-center gap-2 text-xs text-[#526071] tabular-nums md:hidden">
+                <span>ฐาน {cfg.baseVal.toFixed(2)}</span>
                 {isDirty && (
-                  <span className={`rounded px-1.5 py-0.5 font-semibold ${deltaColor}`}>
-                    {diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2)}
+                  <span className={`font-semibold ${deltaTextClass}`}>
+                    ({diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2)})
                   </span>
                 )}
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {style && level !== null && (
-              <span
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold"
-                style={{
-                  backgroundColor: style.mapFill,
-                  color: isCap && level <= 3 ? '#0F172A' : style.badgeText,
-                }}
-                title={`ระดับ ${level}: ${style.shortLabelTh}`}
-              >
-                {style.symbol}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpenRubricKey(rubricOpen ? null : cfg.key)}
-              aria-expanded={rubricOpen}
-              title="ดูเกณฑ์การให้คะแนน 1-5 และหน่วยงานอ้างอิง"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
-                rubricOpen
-                  ? 'border-[#0C2340] bg-[#0C2340] text-white'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <HelpCircle className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+          {cfg.lockedNa || cfg.curVal === null ? (
+            <div className="mt-2 md:mt-0 md:col-span-4 xl:col-span-5 flex items-center justify-between md:justify-end gap-2 text-xs text-[#526071]">
+              <span>N/A — จังหวัดไร้ชายฝั่งทะเลเปิด</span>
+              <Lock className="h-3.5 w-3.5 text-[#526071] shrink-0" aria-hidden="true" />
+            </div>
+          ) : (
+            <>
+              {/* คอลัมน์ 2: ค่าฐาน (แสดงบน md+) */}
+              <div className="hidden md:block text-right text-xs text-[#526071] tabular-nums">
+                {cfg.baseVal !== null ? cfg.baseVal.toFixed(2) : '—'}
+              </div>
+
+              {/* คอลัมน์ 3: ปุ่มกด 1–5 แบบติดกัน (มือถือเต็มความกว้าง min-h 40px) */}
+              <div className="mt-2.5 md:mt-0 flex items-center gap-2 md:block">
+                <div
+                  role="group"
+                  aria-label={`เลือกคะแนนหลัก ${cfg.titleTh}`}
+                  className="grid flex-1 grid-cols-5 overflow-hidden rounded-[2px] border border-[#CBD3DC] divide-x divide-[#CBD3DC] bg-white md:w-[168px]"
+                >
+                  {[1, 2, 3, 4, 5].map((preset) => {
+                    const st = isCap
+                      ? CAPACITY_LEVEL_STYLES[preset as 1 | 2 | 3 | 4 | 5]
+                      : RISK_LEVEL_STYLES[preset as 1 | 2 | 3 | 4 | 5];
+                    const active = Math.round(cfg.curVal!) === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        disabled={!officerCanEditSelected}
+                        onClick={() => handleSetVariableValue(cfg.group, cfg.key, preset)}
+                        aria-pressed={active}
+                        className={`min-h-[40px] md:min-h-0 md:h-8 text-xs font-semibold tabular-nums transition-colors disabled:opacity-45 ${
+                          active
+                            ? 'font-bold'
+                            : 'bg-white text-[#334155] hover:bg-[#F1F5F9]'
+                        }`}
+                        style={
+                          active
+                            ? {
+                                backgroundColor: st.badgeBg,
+                                color: st.badgeText,
+                              }
+                            : undefined
+                        }
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* ช่องพิมพ์ตัวเลขบนมือถือ (วางข้างปุ่ม 1-5) */}
+                <input
+                  type="number"
+                  aria-label={`คะแนน ${cfg.titleTh}`}
+                  min={1}
+                  max={5}
+                  step={0.05}
+                  disabled={!officerCanEditSelected}
+                  value={cfg.curVal}
+                  onChange={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    if (Number.isFinite(parsed)) {
+                      handleSetVariableValue(cfg.group, cfg.key, parsed);
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    handleSetVariableValue(
+                      cfg.group,
+                      cfg.key,
+                      Number.isFinite(parsed) ? parsed : cfg.baseVal ?? 3.0,
+                    );
+                  }}
+                  className="h-10 w-[72px] shrink-0 rounded-[2px] border border-[#CBD3DC] bg-white px-2 text-right text-sm font-bold text-[#0C2340] tabular-nums focus:border-[#0C2340] disabled:bg-[#F1F5F9] md:hidden"
+                />
+              </div>
+
+              {/* แถบเลื่อนละเอียดบนมือถือ (บรรทัดล่าง) */}
+              <div className="mt-2 md:hidden">
+                <input
+                  type="range"
+                  aria-label={`แถบเลื่อนคะแนน ${cfg.titleTh}`}
+                  min={1}
+                  max={5}
+                  step={0.05}
+                  disabled={!officerCanEditSelected}
+                  value={cfg.curVal}
+                  onChange={(e) =>
+                    handleSetVariableValue(cfg.group, cfg.key, parseFloat(e.target.value))
+                  }
+                  className={`atlas-range w-full disabled:opacity-45 ${
+                    isCap ? 'atlas-range-cap' : ''
+                  }`}
+                />
+              </div>
+
+              {/* คอลัมน์ 4: แถบเลื่อนละเอียด (xl+) */}
+              <div className="hidden xl:flex xl:items-center">
+                <input
+                  type="range"
+                  aria-label={`แถบเลื่อนคะแนน ${cfg.titleTh}`}
+                  min={1}
+                  max={5}
+                  step={0.05}
+                  disabled={!officerCanEditSelected}
+                  value={cfg.curVal}
+                  onChange={(e) =>
+                    handleSetVariableValue(cfg.group, cfg.key, parseFloat(e.target.value))
+                  }
+                  className={`atlas-range w-[104px] disabled:opacity-45 ${
+                    isCap ? 'atlas-range-cap' : ''
+                  }`}
+                />
+              </div>
+
+              {/* คอลัมน์ 5: ช่องพิมพ์ตัวเลขแบบตารางบัญชี (md+) */}
+              <div className="hidden md:block">
+                <input
+                  type="number"
+                  aria-label={`คะแนน ${cfg.titleTh}`}
+                  min={1}
+                  max={5}
+                  step={0.05}
+                  disabled={!officerCanEditSelected}
+                  value={cfg.curVal}
+                  onChange={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    if (Number.isFinite(parsed)) {
+                      handleSetVariableValue(cfg.group, cfg.key, parsed);
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    handleSetVariableValue(
+                      cfg.group,
+                      cfg.key,
+                      Number.isFinite(parsed) ? parsed : cfg.baseVal ?? 3.0,
+                    );
+                  }}
+                  className="h-8 w-[72px] rounded-[2px] border border-[#CBD3DC] bg-white px-2 text-right text-[13px] font-bold text-[#0C2340] tabular-nums focus:border-[#0C2340] disabled:bg-[#F1F5F9]"
+                />
+              </div>
+
+              {/* คอลัมน์ 6: ผลต่างจากค่าฐาน (md+) */}
+              <div className="hidden md:block text-right text-xs font-semibold tabular-nums">
+                {isDirty ? (
+                  <span className={deltaTextClass}>
+                    {diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2)}
+                  </span>
+                ) : (
+                  <span className="text-[#94A3B8]">—</span>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* เกณฑ์ให้คะแนน 1-5 (กางดูเมื่อคลิก ?) */}
+        {/* แถวเกณฑ์ประเมินแบบขยายเต็มความกว้างเมื่อกด "เกณฑ์" */}
         {rubricOpen && rubric && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5 leading-relaxed">
+          <div className="border-t border-[#E5E9EE] bg-[#FAF9F7] px-4 py-3 text-xs leading-relaxed space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#0C2340]">เกณฑ์แนะนำการให้คะแนน</span>
+              <span className="font-semibold text-[#0C2340]">
+                เกณฑ์แนะนำการให้คะแนน 1–5 · แหล่งข้อมูล: {rubric.agencyTh} ({rubric.rawDataTh})
+              </span>
               <button
                 type="button"
                 onClick={() => setOpenRubricKey(null)}
                 aria-label="ปิดเกณฑ์แนะนำ"
-                className="text-slate-400 hover:text-slate-700"
+                className="inline-flex items-center gap-1 text-[#526071] hover:text-[#111827]"
               >
-                <X className="h-3.5 w-3.5" />
+                <span>ปิด</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-slate-600">
-              <strong>แหล่งข้อมูล:</strong> {rubric.agencyTh} ({rubric.rawDataTh})
-            </p>
-            <ul className="space-y-1 text-slate-700">
-              <li>
-                <strong className="text-slate-900">ระดับ 1 (1.00-1.79):</strong> {rubric.level1Th}
-              </li>
-              <li>
-                <strong className="text-slate-900">ระดับ 3 (2.60-3.39):</strong> {rubric.level3Th}
-              </li>
-              <li>
-                <strong className="text-slate-900">ระดับ 5 (4.20-5.00):</strong> {rubric.level5Th}
-              </li>
-            </ul>
-            {rubric.noteTh && <p className="text-teal-800 font-medium">{rubric.noteTh}</p>}
-          </div>
-        )}
-
-        {cfg.lockedNa || cfg.curVal === null ? (
-          <div className="rounded-lg bg-slate-100 px-3 py-2.5 text-xs text-slate-600 flex items-center justify-between">
-            <span className="font-semibold text-slate-700">N/A — จังหวัดไร้ชายฝั่งทะเลเปิด</span>
-            <Lock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {/* ปุ่มลัด 1-5 + ช่องพิมพ์ตัวเลข 2 ตำแหน่ง */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1" role="group" aria-label={`เลือกคะแนนหลัก ${cfg.titleTh}`}>
-                {[1, 2, 3, 4, 5].map((preset) => {
-                  const st = isCap
-                    ? CAPACITY_LEVEL_STYLES[preset as 1 | 2 | 3 | 4 | 5]
-                    : RISK_LEVEL_STYLES[preset as 1 | 2 | 3 | 4 | 5];
-                  const active = Math.round(cfg.curVal!) === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      disabled={!officerCanEditSelected}
-                      onClick={() => handleSetVariableValue(cfg.group, cfg.key, preset)}
-                      className={`h-8 w-8 rounded-lg text-xs font-bold tabular-nums transition-all disabled:opacity-50 ${
-                        active ? 'ring-2 ring-offset-1 ring-[#0C2340]' : 'opacity-80 hover:opacity-100'
-                      }`}
-                      style={{
-                        backgroundColor: active ? st.mapFill : st.tintBg,
-                        color: active
-                          ? isCap && preset <= 3
-                            ? '#0F172A'
-                            : st.badgeText
-                          : st.tintText,
-                      }}
-                    >
-                      {preset}
-                    </button>
-                  );
-                })}
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 text-[#334155]">
+              <div>
+                <strong className="text-[#111827]">ระดับ 1 (1.00–1.79):</strong> {rubric.level1Th}
               </div>
-
-              <input
-                type="number"
-                aria-label={`คะแนน ${cfg.titleTh}`}
-                min={1}
-                max={5}
-                step={0.05}
-                disabled={!officerCanEditSelected}
-                value={cfg.curVal}
-                onChange={(e) => {
-                  const parsed = parseFloat(e.target.value);
-                  if (Number.isFinite(parsed)) {
-                    handleSetVariableValue(cfg.group, cfg.key, parsed);
-                  }
-                }}
-                onBlur={(e) => {
-                  const parsed = parseFloat(e.target.value);
-                  handleSetVariableValue(
-                    cfg.group,
-                    cfg.key,
-                    Number.isFinite(parsed) ? parsed : cfg.baseVal ?? 3.0,
-                  );
-                }}
-                className="h-9 w-20 rounded-lg border border-slate-300 bg-white px-2 text-right text-sm font-bold text-[#0C2340] tabular-nums disabled:bg-slate-100"
-              />
+              <div>
+                <strong className="text-[#111827]">ระดับ 3 (2.60–3.39):</strong> {rubric.level3Th}
+              </div>
+              <div>
+                <strong className="text-[#111827]">ระดับ 5 (4.20–5.00):</strong> {rubric.level5Th}
+              </div>
             </div>
-
-            {/* Slider ละเอียดขั้นละ 0.05 */}
-            <input
-              type="range"
-              aria-label={`แถบเลื่อนคะแนน ${cfg.titleTh}`}
-              min={1}
-              max={5}
-              step={0.05}
-              disabled={!officerCanEditSelected}
-              value={cfg.curVal}
-              onChange={(e) => handleSetVariableValue(cfg.group, cfg.key, parseFloat(e.target.value))}
-              className={`w-full cursor-pointer disabled:opacity-50 ${
-                isCap ? 'accent-[#0D9488]' : 'accent-[#0C2340]'
-              }`}
-            />
+            {rubric.noteTh && <p className="text-[#115E59] font-medium">{rubric.noteTh}</p>}
           </div>
-        )}
-
-        {cfg.extraNote && (
-          <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">
-            {cfg.extraNote}
-          </p>
         )}
       </div>
     );
@@ -908,15 +935,15 @@ export function DistrictScoreWorkspace({
 
   return (
     <div className="space-y-4">
-      {/* แถบโหมดการทำงานด้านบน: ทดลองคำนวณครบ 928 อำเภอ vs บันทึกฐานข้อมูลเจ้าหน้าที่ */}
-      <section className="gov-card px-5 py-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* แถบหัวเรื่องและโหมดการทำงาน */}
+      <section className="atlas-plate overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
           <div>
-            <h2 className="text-lg font-bold text-[#0C2340]">
-              กรอกและประเมินคะแนนตัวแปรรายอำเภอทั้งประเทศ (928 อำเภอ/เขต)
+            <h2 className="text-base sm:text-lg font-bold text-[#0C2340] leading-snug">
+              แบบบันทึกและประเมินคะแนนรายอำเภอทั้งประเทศ (928 อำเภอ/เขต)
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
-              ครบทุกอำเภอและเขตใน 77 จังหวัด รองรับทั้ง 23 ตัวแปรหลัก (ภัยคุกคาม 10, ความล่อแหลม 4, ความเปราะบาง 4, ศักยภาพ 5)
+            <p className="text-xs text-[#526071] mt-0.5">
+              ครบทุกอำเภอและเขตใน 77 จังหวัด · 23 ตัวแปรหลัก (ภัยคุกคาม 10 · ความล่อแหลม 4 · ความเปราะบาง 4 · ศักยภาพ 5)
             </p>
           </div>
 
@@ -924,33 +951,31 @@ export function DistrictScoreWorkspace({
             <div
               role="group"
               aria-label="เลือกโหมดการกรอกคะแนน"
-              className="inline-flex rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200"
+              className="inline-flex overflow-hidden rounded-[3px] border border-[#CBD3DC] divide-x divide-[#CBD3DC] bg-white"
             >
               <button
                 type="button"
                 onClick={() => setEntryMode('sandbox')}
                 aria-pressed={entryMode === 'sandbox'}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
                   entryMode === 'sandbox'
-                    ? 'bg-white text-[#0C2340] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#0C2340] text-white'
+                    : 'bg-white text-[#334155] hover:bg-[#F1F5F9]'
                 }`}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>ทดลองคำนวณ (ครบ 928 แห่ง)</span>
+                ทดลองคำนวณ (928 แห่ง)
               </button>
               <button
                 type="button"
                 onClick={() => setEntryMode('officer')}
                 aria-pressed={entryMode === 'officer'}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
                   entryMode === 'officer'
-                    ? 'bg-[#0C2340] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#0C2340] text-white'
+                    : 'bg-white text-[#334155] hover:bg-[#F1F5F9]'
                 }`}
               >
-                <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>บันทึกเข้าฐานข้อมูล (เจ้าหน้าที่)</span>
+                บันทึกฐานข้อมูล (เจ้าหน้าที่)
               </button>
             </div>
 
@@ -959,7 +984,7 @@ export function DistrictScoreWorkspace({
                 aria-label="เลือกงวดข้อมูลสำหรับกรอกคะแนน"
                 value={activePeriodId}
                 onChange={(e) => onChangePeriod(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#0C2340] tabular-nums"
+                className="h-8 rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 text-xs font-semibold text-[#0C2340] tabular-nums focus:border-[#0C2340]"
               >
                 {periods.map((p) => (
                   <option key={p.periodId} value={p.periodId}>
@@ -971,11 +996,11 @@ export function DistrictScoreWorkspace({
           </div>
         </div>
 
-        {/* แถบสถานะโหมดปัจจุบัน */}
+        {/* แถบสถานะโหมดปัจจุบัน (เส้นขอบซ้ายสีเฉพาะ ไม่ใช้พื้นหลังพาสเทล) */}
         {entryMode === 'sandbox' ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-teal-50/70 border border-teal-200 px-3.5 py-2.5 text-xs text-teal-950">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E9EE] border-l-[3px] border-l-[#0D9488] bg-[#FAF9F7] px-4 sm:px-5 py-2.5 text-xs text-[#334155]">
             <p>
-              <strong>โหมดทดลองคำนวณ:</strong> เลือกอำเภอใดก็ได้จากทั้ง 928 แห่งเพื่อปรับคะแนนตัวแปร
+              <strong className="text-[#0C2340]">โหมดทดลองคำนวณ:</strong> เลือกอำเภอใดก็ได้จากทั้ง 928 แห่งเพื่อปรับคะแนนตัวแปร
               ผลลัพธ์จะอัปเดตบนแผนที่ 77 จังหวัดทันที โดยบันทึกไว้เฉพาะในเบราว์เซอร์นี้ (ยังไม่กระทบฐานข้อมูลกลาง)
             </p>
             <div className="flex items-center gap-2 shrink-0">
@@ -983,55 +1008,47 @@ export function DistrictScoreWorkspace({
                 <button
                   type="button"
                   onClick={onClearAllSandbox}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-300 hover:bg-teal-100"
+                  className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F9] tabular-nums"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>ล้างค่าทดลอง ({sandboxCount} แห่ง)</span>
+                  ล้างค่าทดลอง ({sandboxCount} แห่ง)
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => onJumpToProvinceOnMap(selectedProvinceCode)}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#0D9488] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F766E]"
+                className="rounded-[3px] border border-[#0C2340] bg-white px-3 py-1 text-xs font-semibold text-[#0C2340] hover:bg-[#0C2340] hover:text-white transition-colors"
               >
-                <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>ดูผลบนแผนที่</span>
+                ดูผลบนแผนที่
               </button>
             </div>
           </div>
         ) : !authUser ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-800">
-            <div className="space-y-0.5">
-              <p className="font-semibold text-[#0C2340]">
-                โหมดบันทึกฐานข้อมูลกลางต้องยืนยันตัวตน 2 ชั้นตามเขตอำนาจอำเภอ/จังหวัด
-              </p>
-              <p className="text-slate-600">
-                บัญชีเจ้าหน้าที่อำเภอแก้ไขได้เฉพาะอำเภอของตนเองเท่านั้น (รองรับบัญชีสาธิตครบทั้ง 928 อำเภอและ 77 จังหวัด)
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EE] border-l-[3px] border-l-[#0C2340] bg-[#FAF9F7] px-4 sm:px-5 py-2.5 text-xs text-[#334155]">
+            <p>
+              <strong className="text-[#0C2340]">โหมดบันทึกฐานข้อมูลกลาง:</strong> ต้องยืนยันตัวตน 2 ชั้นตามเขตอำนาจอำเภอ/จังหวัด
+              (รองรับบัญชีสาธิตครบทั้ง 928 อำเภอและ 77 จังหวัด)
+            </p>
             <button
               type="button"
               onClick={() =>
                 onOpenOfficerLoginForDistrict(selectedProvinceCode, selectedDistrictMeta.code)
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C2340] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16355B] shrink-0"
+              className="rounded-[3px] bg-[#0C2340] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#16355B] shrink-0 transition-colors"
             >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>เข้าสู่ระบบเจ้าหน้าที่สำหรับ{selectedDistrictMeta.fullNameTh}</span>
+              เข้าสู่ระบบเจ้าหน้าที่สำหรับ{selectedDistrictMeta.fullNameTh}
             </button>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs text-emerald-950">
-            <div className="flex flex-wrap items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EE] border-l-[3px] border-l-[#0D9488] bg-[#FAF9F7] px-4 sm:px-5 py-2.5 text-xs text-[#334155]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
-                เข้าสู่ระบบในฐานะ <strong>{authUser.displayNameTh}</strong> ({authUser.positionTh})
+                ผู้ปฏิบัติงาน: <strong className="text-[#0C2340]">{authUser.displayNameTh}</strong> ({authUser.positionTh})
               </span>
               {provinceProgress && (
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-emerald-900 ring-1 ring-emerald-300 tabular-nums">
+                <span className="font-semibold text-[#115E59] tabular-nums">
                   ปรับปรุงแล้ว {provinceProgress.updatedDistricts}/{provinceProgress.totalDistricts} แห่ง ({provinceProgress.completionPct.toFixed(0)}%)
                   {provinceProgress.pendingDistricts > 0
-                    ? ` • รอตรวจ ${provinceProgress.pendingDistricts}`
+                    ? ` · รอตรวจ ${provinceProgress.pendingDistricts}`
                     : ''}
                 </span>
               )}
@@ -1039,28 +1056,31 @@ export function DistrictScoreWorkspace({
             <button
               type="button"
               onClick={onOpenOfficerQueue}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#0C2340] ring-1 ring-emerald-300 hover:bg-emerald-100/60"
+              className="rounded-[3px] border border-[#0C2340] bg-white px-3 py-1 text-xs font-semibold text-[#0C2340] hover:bg-[#0C2340] hover:text-white transition-colors"
             >
-              <span>คิวอนุมัติและประวัติตรวจสอบ</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              คิวอนุมัติและประวัติตรวจสอบ
             </button>
           </div>
         )}
       </section>
 
-      {/* โครงสร้าง 2 คอลัมน์: ซ้ายรายชื่อ 928 อำเภอ | ขวาฟอร์ม 23 ตัวแปร + คำนวณสด 2 ระดับ */}
+      {/* โครงสร้าง 2 คอลัมน์: ซ้ายสารบบ 928 อำเภอ | ขวาแบบบันทึก 23 ตัวแปร */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
         {/* ซ้าย: สารบบ 77 จังหวัด 928 อำเภอ/เขต */}
         <aside
           aria-label="สารบบ 928 อำเภอและเขตทั่วประเทศ"
-          className="gov-card lg:col-span-4 xl:col-span-3 lg:sticky lg:top-[106px] flex flex-col overflow-hidden max-h-[760px]"
+          className="atlas-plate lg:col-span-4 xl:col-span-3 lg:sticky lg:top-[104px] flex flex-col overflow-hidden max-h-[calc(100vh-120px)]"
         >
-          <div className="border-b border-slate-100 p-3.5 space-y-2.5 bg-slate-50/70">
+          <div className="border-b border-[#D4DAE1] p-3 space-y-2 bg-[#FAF9F7]">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#0C2340]">
-                รายชื่ออำเภอ/เขต ({filteredCatalog.length} / 928)
+              <span className="font-bold text-[#0C2340] tabular-nums">
+                สารบบอำเภอ/เขต ({filteredCatalog.length} / 928)
               </span>
-              {(provinceFilter !== 'all' || regionFilter !== 'all' || searchQuery || geoFilter !== 'all' || statusFilter !== 'all') && (
+              {(provinceFilter !== 'all' ||
+                regionFilter !== 'all' ||
+                searchQuery ||
+                geoFilter !== 'all' ||
+                statusFilter !== 'all') && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1071,7 +1091,7 @@ export function DistrictScoreWorkspace({
                     setSearchQuery('');
                     setVisibleLimit(40);
                   }}
-                  className="font-medium text-[#1D4ED8] hover:underline"
+                  className="font-semibold text-[#0C2340] underline underline-offset-2"
                 >
                   แสดงทั้งหมด
                 </button>
@@ -1080,7 +1100,7 @@ export function DistrictScoreWorkspace({
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#526071]"
                 aria-hidden="true"
               />
               <input
@@ -1092,7 +1112,7 @@ export function DistrictScoreWorkspace({
                   setVisibleLimit(40);
                 }}
                 placeholder="ค้นหาอำเภอ เขต จังหวัด รหัส..."
-                className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8]"
+                className="h-8 w-full rounded-[3px] border border-[#CBD3DC] bg-white pl-8 pr-2.5 text-xs text-[#111827] placeholder:text-[#64748B] focus:border-[#0C2340]"
               />
             </div>
 
@@ -1105,7 +1125,7 @@ export function DistrictScoreWorkspace({
                   setProvinceFilter('all');
                   setVisibleLimit(40);
                 }}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800"
+                className="h-8 rounded-[3px] border border-[#CBD3DC] bg-white px-2 text-xs text-[#111827] focus:border-[#0C2340]"
               >
                 {REGION_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.key} value={opt.key}>
@@ -1125,7 +1145,7 @@ export function DistrictScoreWorkspace({
                     setSelectedDistrictCode(DISTRICTS_BY_PROVINCE[nextProv][0].code);
                   }
                 }}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-800"
+                className="h-8 rounded-[3px] border border-[#CBD3DC] bg-white px-2 text-xs text-[#111827] focus:border-[#0C2340]"
               >
                 <option value="all">ทุกจังหวัด (77)</option>
                 {sortedProvincesForDropdown.map((p) => (
@@ -1136,17 +1156,18 @@ export function DistrictScoreWorkspace({
               </select>
             </div>
 
-            {/* ชิปกรองลักษณะพื้นที่และสถานะ */}
+            {/* ตัวกรองลักษณะพื้นที่และรายการที่ปรับค่าแล้ว (ขอบเส้นบาง ไม่ใช้ pill) */}
             <div className="flex flex-wrap items-center gap-1">
               {GEO_FILTER_OPTIONS.map((opt) => (
                 <button
                   key={opt.key}
                   type="button"
                   onClick={() => setGeoFilter(opt.key)}
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${
+                  aria-pressed={geoFilter === opt.key}
+                  className={`rounded-[2px] border px-2 py-0.5 text-xs font-medium transition-colors ${
                     geoFilter === opt.key
-                      ? 'bg-[#0C2340] text-white'
-                      : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100'
+                      ? 'border-[#0C2340] bg-[#0C2340] text-white'
+                      : 'border-[#CBD3DC] bg-white text-[#334155] hover:bg-[#F1F5F9]'
                   }`}
                 >
                   {opt.labelTh}
@@ -1155,10 +1176,11 @@ export function DistrictScoreWorkspace({
               <button
                 type="button"
                 onClick={() => setStatusFilter((s) => (s === 'modified' ? 'all' : 'modified'))}
-                className={`rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${
+                aria-pressed={statusFilter === 'modified'}
+                className={`rounded-[2px] border px-2 py-0.5 text-xs font-medium transition-colors ${
                   statusFilter === 'modified'
-                    ? 'bg-[#0D9488] text-white'
-                    : 'bg-white text-teal-800 ring-1 ring-teal-200 hover:bg-teal-50'
+                    ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                    : 'border-[#CBD3DC] bg-white text-[#115E59] hover:bg-[#F1F5F9]'
                 }`}
               >
                 ปรับค่าแล้ว
@@ -1166,8 +1188,7 @@ export function DistrictScoreWorkspace({
             </div>
           </div>
 
-          {/* รายการอำเภอที่กรองแล้ว */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E5E9EE]">
             {filteredCatalog.slice(0, visibleLimit).map((item) => {
               const selected = item.code === selectedDistrictMeta.code;
               const isInSandbox = Boolean(sandboxMetricsByDistrict[item.code]);
@@ -1179,35 +1200,38 @@ export function DistrictScoreWorkspace({
                   key={item.code}
                   type="button"
                   onClick={() => setSelectedDistrictCode(item.code)}
-                  className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2 border-l-[3px] px-3 py-2 text-left transition-colors ${
                     selected
-                      ? 'bg-blue-50/90 ring-1 ring-inset ring-blue-300'
+                      ? 'border-l-[#0C2340] bg-[#F1F5F9]'
                       : isAssigned
-                        ? 'bg-emerald-50/40 hover:bg-emerald-50'
-                        : 'hover:bg-slate-50'
+                        ? 'border-l-[#0D9488] bg-white hover:bg-[#F8F7F4]'
+                        : 'border-l-transparent bg-white hover:bg-[#F8F7F4]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-[1px]"
                         style={{ backgroundColor: riskStyle.mapFill }}
                         aria-hidden="true"
                       />
-                      <span className="truncate text-[13px] font-semibold text-[#0C2340]">
+                      <span className="truncate text-[13px] font-semibold text-[#111827]">
                         {item.fullNameTh}
                       </span>
                       {isInSandbox && (
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-teal-600" title="ปรับค่าในโหมดทดลองแล้ว" />
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-[1px] bg-[#0D9488]"
+                          title="ปรับค่าในโหมดทดลองแล้ว"
+                        />
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500 truncate tabular-nums">
-                      {item.provinceCode === '10' ? item.provinceNameTh : `จ.${item.provinceNameTh}`} •{' '}
+                    <p className="mt-0.5 text-xs text-[#526071] truncate tabular-nums">
+                      {item.provinceCode === '10' ? item.provinceNameTh : `จ.${item.provinceNameTh}`} ·{' '}
                       {item.code}
-                      {item.pendingCount > 0 ? ` • รอตรวจ` : ''}
+                      {item.pendingCount > 0 ? ' · รอตรวจ' : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 text-xs font-bold text-slate-800 tabular-nums">
+                  <span className="shrink-0 text-xs font-bold text-[#0C2340] tabular-nums">
                     {item.ddpmScore.toFixed(2)}
                   </span>
                 </button>
@@ -1215,11 +1239,11 @@ export function DistrictScoreWorkspace({
             })}
 
             {filteredCatalog.length > visibleLimit && (
-              <div className="p-3 text-center">
+              <div className="p-2.5 text-center bg-[#FAF9F7]">
                 <button
                   type="button"
                   onClick={() => setVisibleLimit((n) => n + 60)}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0C2340] hover:bg-slate-50 tabular-nums"
+                  className="rounded-[3px] border border-[#CBD3DC] bg-white px-3 py-1 text-xs font-semibold text-[#0C2340] hover:bg-[#F1F5F9] tabular-nums"
                 >
                   แสดงเพิ่มอีก ({filteredCatalog.length - visibleLimit} แห่งที่เหลือ)
                 </button>
@@ -1227,96 +1251,92 @@ export function DistrictScoreWorkspace({
             )}
 
             {filteredCatalog.length === 0 && (
-              <p className="p-6 text-center text-xs text-slate-500">
+              <p className="p-6 text-center text-xs text-[#526071]">
                 ไม่พบอำเภอหรือเขตตามเงื่อนไขที่เลือก
               </p>
             )}
           </div>
         </aside>
 
-        {/* ขวา: พื้นที่กรอก 23 ตัวแปร + คำนวณสด 2 ระดับ */}
+        {/* ขวา: แถบผลกระทบสด 2 ระดับ + ตารางกรอกคะแนนราชการ 23 ตัวแปร */}
         <div className="lg:col-span-8 xl:col-span-9 space-y-4">
           {liveImpact && workingMetrics && selectedDistrictBaselineEval && (
             <>
-              {/* การ์ดคำนวณสด 2 ระดับ: อำเภอที่กำลังกรอก + ผลรวมระดับจังหวัดต้นสังกัด */}
-              <div className="gov-card p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              {/* แถบสรุปผลคำนวณสด 2 ระดับ (1 แผ่นแบ่งเส้นกลาง 1px) */}
+              <div className="atlas-plate overflow-hidden">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D4DAE1] px-4 py-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-xl font-bold text-[#0C2340]">
+                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h3 className="text-lg sm:text-xl font-bold text-[#0C2340] leading-tight">
                         {selectedDistrictMeta.fullNameTh}
                       </h3>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
+                      <span className="text-xs font-semibold text-[#526071] tabular-nums">
                         รหัส {selectedDistrictMeta.code}
                       </span>
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-medium text-[#1D4ED8]">
-                        {DISTRICT_GEO_CLASS_LABELS_TH[selectedDistrictMeta.geoClass]}
+                      <span className="text-xs text-[#526071]">
+                        · {DISTRICT_GEO_CLASS_LABELS_TH[selectedDistrictMeta.geoClass]}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      {provTitle} ({REGION6_LABELS[selectedProvinceBase.region6]}) •{' '}
-                      รวม {currentProvinceDistricts.length} {selectedProvinceCode === '10' ? 'เขต' : 'อำเภอ'}
+                    <p className="mt-0.5 text-xs text-[#526071]">
+                      {provTitle} ({REGION6_LABELS[selectedProvinceBase.region6]}) · รวม{' '}
+                      {currentProvinceDistricts.length}{' '}
+                      {selectedProvinceCode === '10' ? 'เขต' : 'อำเภอ'}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {entryMode === 'officer' && officerCanEditSelected && hasSandboxForSelected && (
                       <button
                         type="button"
                         onClick={handleImportSandboxToOfficer}
-                        className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-[#115E59] hover:bg-teal-100"
+                        className="rounded-[3px] border border-[#0D9488] bg-white px-2.5 py-1 text-xs font-semibold text-[#115E59] hover:bg-[#F1F5F9]"
                       >
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>ดึงค่าที่ทดลองกรอกไว้</span>
+                        ดึงค่าที่ทดลองกรอกไว้
                       </button>
                     )}
                     {isPrevPeriodAvailable && officerCanEditSelected && (
                       <button
                         type="button"
                         onClick={handleCopyPreviousPeriod}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9]"
                       >
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>คัดลอกงวดก่อน</span>
+                        คัดลอกงวดก่อน
                       </button>
                     )}
                     {liveImpact.diffSummary.total > 0 && officerCanEditSelected && (
                       <button
                         type="button"
                         onClick={handleResetDistrict}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9]"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>คืนค่าฐาน</span>
+                        คืนค่าฐาน
                       </button>
                     )}
                   </div>
                 </div>
 
-                {/* เทียบคู่ 2 ระดับ: คะแนนอำเภอ <-> คะแนนจังหวัดต้นสังกัด */}
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {/* คะแนนระดับอำเภอ */}
-                  <div className="rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200/80 space-y-2.5">
+                {/* แบ่ง 2 ช่องด้วยเส้นกั้น 1px: ซ้าย = อำเภอที่เลือก | ขวา = จังหวัดต้นสังกัด */}
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#D4DAE1]">
+                  {/* ช่องซ้าย: คะแนนระดับอำเภอ */}
+                  <div className="px-4 py-3 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-600">
-                        คะแนนระดับ{selectedProvinceCode === '10' ? 'เขต' : 'อำเภอ'} ({selectedDistrictMeta.fullNameTh})
+                      <span className="text-xs font-semibold text-[#526071]">
+                        ระดับ{selectedProvinceCode === '10' ? 'เขต' : 'อำเภอ'} (เดิม → ใหม่)
                       </span>
                       <RiskBadge level={liveImpact.districtAfter.ddpmLevel} size="sm" compact />
                     </div>
                     <div className="flex items-baseline gap-2 tabular-nums">
-                      <span className="text-sm text-slate-500">
+                      <span className="text-sm text-[#526071]">
                         {liveImpact.districtBefore.ddpmScore.toFixed(2)}
                       </span>
-                      <span className="text-slate-400">→</span>
-                      <span className="text-2xl font-bold text-[#0C2340]">
+                      <span className="text-[#94A3B8]">→</span>
+                      <span className="text-2xl font-bold text-[#0C2340] leading-none">
                         {liveImpact.districtAfter.ddpmScore.toFixed(2)}
                       </span>
                       {Math.abs(liveImpact.districtDeltaR) >= 0.01 && (
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${
-                            liveImpact.districtDeltaR < 0
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
+                          className={`text-xs font-bold ${
+                            liveImpact.districtDeltaR < 0 ? 'text-[#115E59]' : 'text-[#B91C1C]'
                           }`}
                         >
                           {liveImpact.districtDeltaR > 0
@@ -1325,27 +1345,27 @@ export function DistrictScoreWorkspace({
                         </span>
                       )}
                     </div>
-                    <div className="grid grid-cols-4 gap-1.5 text-center text-xs tabular-nums">
-                      <div className="rounded-lg bg-white py-1 px-1.5">
-                        <span className="text-slate-500">ภัย </span>
-                        <strong className="text-[#0C2340]">
+                    <div className="grid grid-cols-4 gap-2 border-t border-[#E5E9EE] pt-2 text-xs tabular-nums">
+                      <div>
+                        <span className="text-[#526071]">ภัย </span>
+                        <strong className="text-[#111827]">
                           {liveImpact.districtAfter.hazardCompositeScore.toFixed(2)}
                         </strong>
                       </div>
-                      <div className="rounded-lg bg-white py-1 px-1.5">
-                        <span className="text-slate-500">ล่อแหลม </span>
-                        <strong className="text-[#0C2340]">
+                      <div>
+                        <span className="text-[#526071]">ล่อแหลม </span>
+                        <strong className="text-[#111827]">
                           {liveImpact.districtAfter.exposureScore.toFixed(2)}
                         </strong>
                       </div>
-                      <div className="rounded-lg bg-white py-1 px-1.5">
-                        <span className="text-slate-500">เปราะบาง </span>
-                        <strong className="text-[#0C2340]">
+                      <div>
+                        <span className="text-[#526071]">เปราะบาง </span>
+                        <strong className="text-[#111827]">
                           {liveImpact.districtAfter.vulnerabilityScore.toFixed(2)}
                         </strong>
                       </div>
-                      <div className="rounded-lg bg-teal-50 py-1 px-1.5">
-                        <span className="text-teal-800">ศักยภาพ </span>
+                      <div>
+                        <span className="text-[#115E59]">ศักยภาพ </span>
                         <strong className="text-[#115E59]">
                           {liveImpact.districtAfter.capacityScore.toFixed(2)}
                         </strong>
@@ -1353,28 +1373,26 @@ export function DistrictScoreWorkspace({
                     </div>
                   </div>
 
-                  {/* ผลกระทบต่อระดับจังหวัดต้นสังกัด */}
-                  <div className="rounded-xl bg-blue-50/50 p-3.5 ring-1 ring-blue-200/80 space-y-2.5">
+                  {/* ช่องขวา: ผลรวมระดับจังหวัดต้นสังกัด */}
+                  <div className="px-4 py-3 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#0C2340]">
+                      <span className="text-xs font-semibold text-[#526071]">
                         ผลรวมระดับจังหวัด ({provTitle})
                       </span>
                       <RiskBadge level={liveImpact.provAfterLevel} size="sm" compact />
                     </div>
                     <div className="flex items-baseline gap-2 tabular-nums">
-                      <span className="text-sm text-slate-500">
+                      <span className="text-sm text-[#526071]">
                         {liveImpact.provBeforeR.toFixed(2)}
                       </span>
-                      <span className="text-slate-400">→</span>
-                      <span className="text-2xl font-bold text-[#0C2340]">
+                      <span className="text-[#94A3B8]">→</span>
+                      <span className="text-2xl font-bold text-[#0C2340] leading-none">
                         {liveImpact.provAfterR.toFixed(2)}
                       </span>
                       {Math.abs(liveImpact.provDeltaR) >= 0.01 && (
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${
-                            liveImpact.provDeltaR < 0
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
+                          className={`text-xs font-bold ${
+                            liveImpact.provDeltaR < 0 ? 'text-[#115E59]' : 'text-[#B91C1C]'
                           }`}
                         >
                           {liveImpact.provDeltaR > 0
@@ -1383,10 +1401,10 @@ export function DistrictScoreWorkspace({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-600 leading-snug">
+                    <p className="border-t border-[#E5E9EE] pt-2 text-xs text-[#526071] leading-snug">
                       {liveImpact.provBeforeLevel !== liveImpact.provAfterLevel ? (
-                        <strong className="text-amber-900">
-                          ระดับความเสี่ยงจังหวัดเปลี่ยน: ระดับ {liveImpact.provBeforeLevel} (
+                        <strong className="text-[#9A3412]">
+                          ระดับจังหวัดเปลี่ยน: ระดับ {liveImpact.provBeforeLevel} (
                           {RISK_LEVEL_STYLES[liveImpact.provBeforeLevel].shortLabelTh}) → ระดับ{' '}
                           {liveImpact.provAfterLevel} (
                           {RISK_LEVEL_STYLES[liveImpact.provAfterLevel].shortLabelTh})
@@ -1398,51 +1416,42 @@ export function DistrictScoreWorkspace({
                   </div>
                 </div>
 
-                {/* แจ้งเตือนคุณภาพข้อมูลเชิงกฎ (Deterministic Hints) */}
-                {(liveImpact.guardrailApplied ||
-                  liveImpact.requiresEvidence ||
-                  liveImpact.softJumpHint ||
-                  liveImpact.flatline) && (
-                  <div className="space-y-1.5 text-xs">
-                    {liveImpact.guardrailApplied && (
-                      <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-950">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                        <span>
-                          ภัยคุกคามสูงมาก ระบบคงคะแนนเฝ้าระวังขั้นต่ำไว้ที่{' '}
-                          <strong className="tabular-nums">{liveImpact.guardrailFloor.toFixed(2)}</strong>
-                        </span>
-                      </div>
-                    )}
-                    {liveImpact.requiresEvidence && (
-                      <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-amber-950">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                        <span>
-                          มีการเปลี่ยนแปลงก้าวกระโดด (ตั้งแต่ 1.50 คะแนนต่อตัวแปร หรือความเสี่ยงสุทธิเปลี่ยนตั้งแต่ 0.80) หากส่งบันทึกฐานข้อมูลต้องระบุเหตุผลอย่างน้อย 20 ตัวอักษรและเลขที่หนังสืออ้างอิง
-                        </span>
-                      </div>
-                    )}
-                    {liveImpact.softJumpHint && (
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-slate-700">
-                        มีตัวแปรเปลี่ยนตั้งแต่ 0.80 คะแนนขึ้นไป แนะนำแนบแหล่งข้อมูลอ้างอิงเพื่อความสะดวกในการตรวจสอบ
-                      </div>
-                    )}
-                    {liveImpact.flatline && (
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-slate-700">
-                        คะแนนทุกตัวแปรมีค่าใกล้เคียงกันทั้งหมด กรุณาตรวจทานความแตกต่างของแต่ละด้านก่อนยืนยัน
-                      </div>
-                    )}
+                {/* แถบแจ้งเตือนเชิงกฎ (เส้นขอบซ้ายสีเฉพาะ ไม่ใช้กล่องสีพาสเทล) */}
+                {liveImpact.guardrailApplied && (
+                  <div className="border-t border-[#E5E9EE] border-l-[3px] border-l-[#D97706] bg-white px-4 py-2 text-xs text-[#334155]">
+                    <strong className="text-[#9A3412]">เกณฑ์เฝ้าระวังขั้นต่ำ:</strong> ภัยคุกคามสูงมาก ระบบคงคะแนนเฝ้าระวังขั้นต่ำไว้ที่{' '}
+                    <strong className="text-[#111827] tabular-nums">
+                      {liveImpact.guardrailFloor.toFixed(2)}
+                    </strong>
+                  </div>
+                )}
+                {liveImpact.requiresEvidence && (
+                  <div className="border-t border-[#E5E9EE] border-l-[3px] border-l-[#D97706] bg-white px-4 py-2 text-xs text-[#334155]">
+                    <strong className="text-[#9A3412]">เกณฑ์ตรวจการเปลี่ยนแปลงก้าวกระโดด:</strong> มีตัวแปรเปลี่ยนตั้งแต่ 1.50 คะแนน หรือความเสี่ยงสุทธิเปลี่ยนตั้งแต่ 0.80 หากส่งบันทึกฐานข้อมูลต้องระบุเหตุผลอย่างน้อย 20 ตัวอักษรและเลขที่หนังสืออ้างอิง
+                  </div>
+                )}
+                {liveImpact.softJumpHint && (
+                  <div className="border-t border-[#E5E9EE] border-l-[3px] border-l-[#526071] bg-white px-4 py-2 text-xs text-[#526071]">
+                    มีตัวแปรเปลี่ยนตั้งแต่ 0.80 คะแนนขึ้นไป แนะนำแนบแหล่งข้อมูลอ้างอิงเพื่อความสะดวกในการตรวจสอบ
+                  </div>
+                )}
+                {liveImpact.flatline && (
+                  <div className="border-t border-[#E5E9EE] border-l-[3px] border-l-[#526071] bg-white px-4 py-2 text-xs text-[#526071]">
+                    คะแนนทุกตัวแปรมีค่าใกล้เคียงกันทั้งหมด กรุณาตรวจทานความแตกต่างของแต่ละด้านก่อนยืนยัน
                   </div>
                 )}
 
                 {entryMode === 'officer' && authUser && !officerCanEditSelected && (
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700">
-                    <span className="flex items-center gap-1.5">
-                      <Lock className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E9EE] border-l-[3px] border-l-[#526071] bg-[#FAF9F7] px-4 py-2 text-xs text-[#334155]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Lock className="h-3.5 w-3.5 text-[#526071] shrink-0" aria-hidden="true" />
                       {activePeriod?.status === 'locked'
                         ? `งวด ${activePeriod.labelTh} ถูกปิดงวดแล้ว ไม่สามารถแก้ไขย้อนหลังได้`
                         : `อ่านอย่างเดียว: บัญชีของท่านมีสิทธิ์บันทึกข้อมูลเฉพาะ${
                             authUser.districtNameTh ??
-                            (authUser.provinceNameTh ? `จังหวัด${authUser.provinceNameTh}` : 'พื้นที่ที่ได้รับมอบหมาย')
+                            (authUser.provinceNameTh
+                              ? `จังหวัด${authUser.provinceNameTh}`
+                              : 'พื้นที่ที่ได้รับมอบหมาย')
                           }`}
                     </span>
                     {authUser.districtCode && (
@@ -1452,7 +1461,7 @@ export function DistrictScoreWorkspace({
                           setSelectedDistrictCode(authUser.districtCode!);
                           setProvinceFilter(authUser.provinceCode ?? 'all');
                         }}
-                        className="shrink-0 font-semibold text-[#1D4ED8] hover:underline"
+                        className="shrink-0 font-semibold text-[#0C2340] underline underline-offset-2"
                       >
                         ไปยังพื้นที่รับผิดชอบของท่าน
                       </button>
@@ -1461,10 +1470,15 @@ export function DistrictScoreWorkspace({
                 )}
               </div>
 
-              {/* แถบเลือก 4 หมวดตัวแปร H / E / V / C พร้อมตัวนับช่องที่แก้ไข */}
-              <div className="gov-card overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="หมวดตัวแปร 4 ปัจจัยความเสี่ยง">
+              {/* ตารางกรอกคะแนนราชการ 4 หมวด (H / E / V / C) */}
+              <div className="atlas-plate overflow-hidden">
+                {/* แถบเลือก 4 หมวดแบบขีดเส้นใต้ */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4DAE1] px-4">
+                  <div
+                    className="flex flex-wrap items-center gap-5 -mb-px"
+                    role="tablist"
+                    aria-label="หมวดตัวแปร 4 ปัจจัยความเสี่ยง"
+                  >
                     {(
                       [
                         { id: 'H' as const, label: 'ภัยคุกคาม', total: 10, dirty: liveImpact.diffSummary.H },
@@ -1482,27 +1496,22 @@ export function DistrictScoreWorkspace({
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActivePillar(tab.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs sm:text-[13px] font-semibold transition-all tabular-nums ${
+                          className={`border-b-2 py-2.5 text-xs sm:text-[13px] transition-colors tabular-nums ${
                             active
                               ? isCap
-                                ? 'bg-[#0D9488] text-white shadow-xs'
-                                : 'bg-[#0C2340] text-white shadow-xs'
-                              : isCap
-                                ? 'bg-teal-50 text-teal-900 hover:bg-teal-100'
-                                : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
+                                ? 'border-[#0D9488] font-bold text-[#115E59]'
+                                : 'border-[#0C2340] font-bold text-[#0C2340]'
+                              : 'border-transparent font-medium text-[#526071] hover:text-[#111827]'
                           }`}
                         >
-                          <span>{tab.label}</span>
-                          <span className={active ? 'text-white/85' : 'text-slate-400'}>
-                            ({tab.total})
-                          </span>
+                          {tab.label} ({tab.total})
                           {tab.dirty > 0 && (
                             <span
-                              className={`rounded-full px-1.5 py-0.2 text-xs font-bold ${
-                                active ? 'bg-white/25 text-white' : 'bg-blue-100 text-[#0C2340]'
+                              className={`ml-1.5 text-xs font-bold ${
+                                isCap ? 'text-[#0F766E]' : 'text-[#0C2340]'
                               }`}
                             >
-                              {tab.dirty}
+                              · แก้ {tab.dirty}
                             </span>
                           )}
                         </button>
@@ -1510,15 +1519,15 @@ export function DistrictScoreWorkspace({
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs tabular-nums">
-                    <span className="font-medium text-slate-600">
-                      ปรับแล้ว {liveImpact.diffSummary.total}/23 รายการ
+                  <div className="flex items-center gap-3 py-2 text-xs tabular-nums">
+                    <span className="text-[#526071]">
+                      ปรับแล้ว <strong className="text-[#111827]">{liveImpact.diffSummary.total}/23</strong> รายการ
                     </span>
                     {officerCanEditSelected && liveImpact.diffSummary[activePillar] > 0 && (
                       <button
                         type="button"
                         onClick={handleResetCurrentPillar}
-                        className="font-semibold text-[#1D4ED8] hover:underline"
+                        className="font-semibold text-[#0C2340] underline underline-offset-2"
                       >
                         คืนค่าหมวดนี้
                       </button>
@@ -1526,21 +1535,31 @@ export function DistrictScoreWorkspace({
                   </div>
                 </div>
 
-                {/* คำอธิบายทิศทางคะแนนของหมวดที่เปิด */}
+                {/* คำอธิบายทิศทางคะแนนของหมวดที่เลือก */}
                 <div
-                  className={`px-4 py-2 text-xs border-b ${
+                  className={`border-b border-[#E5E9EE] bg-[#FAF9F7] px-4 py-2 text-xs ${
                     activePillar === 'C'
-                      ? 'bg-teal-50/70 border-teal-100 text-teal-950'
-                      : 'bg-slate-50/40 border-slate-100 text-slate-600'
+                      ? 'border-l-[3px] border-l-[#0D9488] text-[#115E59]'
+                      : 'text-[#526071]'
                   }`}
                 >
                   {activePillar === 'C'
                     ? 'หมวดศักยภาพ (โทนสีมรกต): คะแนนยิ่งสูง (เข้าใกล้ 5.00) หมายถึงความพร้อมสูงขึ้น ซึ่งจะช่วยลดความเสี่ยงสุทธิของอำเภอและจังหวัด'
-                    : 'คะแนนยิ่งสูง (เข้าใกล้ 5.00) หมายถึงระดับภัย ความล่อแหลม หรือความเปราะบางสูงขึ้น คลิกเครื่องหมาย ? ในแต่ละรายการเพื่อดูเกณฑ์ประเมิน 1-5 และหน่วยงานอ้างอิง'}
+                    : 'คะแนนยิ่งสูง (เข้าใกล้ 5.00) หมายถึงระดับภัย ความล่อแหลม หรือความเปราะบางสูงขึ้น คลิก "เกณฑ์" ในแต่ละรายการเพื่อดูเกณฑ์ประเมิน 1–5 และหน่วยงานอ้างอิง'}
                 </div>
 
-                {/* กริดการ์ดตัวแปร 2 คอลัมน์ */}
-                <div className="p-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {/* หัวคอลัมน์ตาราง (แสดงเฉพาะเดสก์ท็อป md+) */}
+                <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_54px_168px_72px_54px] xl:grid-cols-[minmax(0,1fr)_54px_168px_104px_72px_54px] items-center gap-2.5 border-b border-[#D4DAE1] bg-[#FAF9F7] px-4 py-2 text-xs font-semibold text-[#526071]">
+                  <div>ตัวแปรและน้ำหนัก</div>
+                  <div className="text-right">ค่าฐาน</div>
+                  <div className="text-center">ระดับคะแนน (1–5)</div>
+                  <div className="hidden xl:block text-center">ปรับละเอียด</div>
+                  <div className="text-right">คะแนน</div>
+                  <div className="text-right">ผลต่าง</div>
+                </div>
+
+                {/* แถวรายการตัวแปร */}
+                <div className="divide-y divide-[#E5E9EE]">
                   {activePillar === 'H' &&
                     HAZARD_CATALOG.map((h) => {
                       const isInlandProv = selectedProvinceBase.coastalZone === 'inland';
@@ -1548,12 +1567,14 @@ export function DistrictScoreWorkspace({
                       let extraNote: string | undefined;
                       if (h.id === 'tsunami_coastal' && !isInlandProv) {
                         if (selectedDistrictMeta.geoClass === 'coastal') {
-                          extraNote = 'อำเภอพื้นที่ชายฝั่ง — ระบบนำคะแนนนี้ไปรวมสู่คะแนนสึนามิระดับจังหวัดโดยตรง';
+                          extraNote =
+                            'อำเภอพื้นที่ชายฝั่ง — ระบบนำคะแนนนี้ไปรวมสู่คะแนนสึนามิระดับจังหวัดโดยตรง';
                         } else if (coastalProvinceHasCoastalDistrict) {
-                          extraNote = 'อำเภอตอนในของจังหวัดชายฝั่ง — ระบบคำนวณรวมจังหวัดจากอำเภอติดชายฝั่งเป็นหลัก';
+                          extraNote =
+                            'อำเภอตอนในของจังหวัดชายฝั่ง — ระบบคำนวณรวมจังหวัดจากอำเภอติดชายฝั่งเป็นหลัก';
                         }
                       }
-                      return renderVariableCard({
+                      return renderScoreRow({
                         group: 'H',
                         key: h.id,
                         titleTh: h.nameTh,
@@ -1567,7 +1588,7 @@ export function DistrictScoreWorkspace({
 
                   {activePillar === 'E' &&
                     EXPOSURE_INDICATORS.map((ind) =>
-                      renderVariableCard({
+                      renderScoreRow({
                         group: 'E',
                         key: ind.id,
                         titleTh: ind.nameTh,
@@ -1579,19 +1600,20 @@ export function DistrictScoreWorkspace({
 
                   {activePillar === 'V' &&
                     VULNERABILITY_INDICATORS.map((ind) =>
-                      renderVariableCard({
+                      renderScoreRow({
                         group: 'V',
                         key: ind.id,
                         titleTh: ind.nameTh,
                         weightPct: Math.round(ind.weight * 100),
-                        baseVal: selectedDistrictBaselineEval.metrics.vulnerabilityIndicators[ind.id],
+                        baseVal:
+                          selectedDistrictBaselineEval.metrics.vulnerabilityIndicators[ind.id],
                         curVal: workingMetrics.vulnerabilityIndicators[ind.id],
                       }),
                     )}
 
                   {activePillar === 'C' &&
                     CAPACITY_INDICATORS.map((ind) =>
-                      renderVariableCard({
+                      renderScoreRow({
                         group: 'C',
                         key: ind.id,
                         titleTh: ind.nameTh,
@@ -1606,34 +1628,35 @@ export function DistrictScoreWorkspace({
                 {entryMode === 'officer' && authUser && officerCanEditSelected && (
                   <form
                     onSubmit={handleOfficerSubmit}
-                    className="border-t border-slate-200 bg-slate-50/80 p-4 space-y-3"
+                    className="border-t border-[#D4DAE1] bg-[#FAF9F7] p-4 space-y-3"
                   >
                     <h4 className="text-sm font-bold text-[#0C2340]">
-                      ส่งคำขอปรับปรุงข้อมูล{selectedDistrictMeta.fullNameTh}เข้าสู่ฐานข้อมูล (รอบ {activePeriod?.labelTh})
+                      ส่งคำขอปรับปรุงข้อมูล{selectedDistrictMeta.fullNameTh}เข้าสู่ฐานข้อมูล (รอบ{' '}
+                      {activePeriod?.labelTh})
                     </h4>
 
                     {submitFeedback && (
                       <div
-                        className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                        className={`border border-[#D4DAE1] border-l-[3px] bg-white px-3.5 py-2 text-xs ${
                           submitFeedback.kind === 'success'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-950'
-                            : 'border-rose-300 bg-rose-50 text-rose-950'
+                            ? 'border-l-[#0D9488] text-[#115E59]'
+                            : 'border-l-[#DC2626] text-[#991B1B]'
                         }`}
                       >
-                        {submitFeedback.kind === 'success' ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 mt-0.5" />
-                        ) : (
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-700 mt-0.5" />
-                        )}
-                        <span>{submitFeedback.text}</span>
+                        {submitFeedback.text}
                       </div>
                     )}
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div className="sm:col-span-2">
-                        <label htmlFor="ws-reason" className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label
+                          htmlFor="ws-reason"
+                          className="block text-xs font-semibold text-[#334155] mb-1"
+                        >
                           เหตุผลประกอบการปรับปรุงคะแนน{' '}
-                          {liveImpact.requiresEvidence ? '(บังคับอย่างน้อย 20 ตัวอักษร)' : '(จำเป็น)'}
+                          {liveImpact.requiresEvidence
+                            ? '(บังคับอย่างน้อย 20 ตัวอักษร)'
+                            : '(จำเป็น)'}
                         </label>
                         <input
                           id="ws-reason"
@@ -1644,11 +1667,14 @@ export function DistrictScoreWorkspace({
                           value={reasonTh}
                           onChange={(e) => setReasonTh(e.target.value)}
                           placeholder="เช่น ขยายสัญญาณ Cell Broadcast ครบทุกตำบล และปรับข้อมูลน้ำท่วมซ้ำตามรายงาน ปภ.อำเภอ"
-                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
+                          className="h-9 w-full rounded-[3px] border border-[#CBD3DC] bg-white px-3 text-sm text-[#111827] focus:border-[#0C2340]"
                         />
                       </div>
                       <div>
-                        <label htmlFor="ws-refdoc" className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label
+                          htmlFor="ws-refdoc"
+                          className="block text-xs font-semibold text-[#334155] mb-1"
+                        >
                           เลขที่หนังสือ/เอกสารอ้างอิง{' '}
                           {liveImpact.requiresEvidence ? '(บังคับ)' : '(ถ้ามี)'}
                         </label>
@@ -1661,26 +1687,23 @@ export function DistrictScoreWorkspace({
                           value={referenceDoc}
                           onChange={(e) => setReferenceDoc(e.target.value)}
                           placeholder="เช่น ชม 0021.1/ว 2401"
-                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
+                          className="h-9 w-full rounded-[3px] border border-[#CBD3DC] bg-white px-3 text-sm text-[#111827] focus:border-[#0C2340]"
                         />
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-[#526071]">
                         คำขอจะถูกส่งให้ผู้ตรวจสอบระดับจังหวัดพิจารณาอนุมัติก่อนประกาศใช้บนแผนที่สาธารณะ
                       </p>
                       <button
                         type="submit"
                         disabled={submitting || liveImpact.diffSummary.total === 0}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0C2340] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#16355B] disabled:opacity-45 transition-colors"
+                        className="rounded-[3px] bg-[#0C2340] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#16355B] disabled:opacity-45 transition-colors tabular-nums"
                       >
-                        <Send className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          {submitting
-                            ? 'กำลังส่งคำขอ...'
-                            : `ส่งคำขออนุมัติ (${liveImpact.diffSummary.total} รายการ)`}
-                        </span>
+                        {submitting
+                          ? 'กำลังส่งคำขอ...'
+                          : `ส่งคำขออนุมัติ (${liveImpact.diffSummary.total} รายการ)`}
                       </button>
                     </div>
                   </form>

@@ -37,12 +37,12 @@ export function ProvinceTrendChart({
   return (
     <div className="space-y-2 pt-1">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-        <span className="inline-flex items-center gap-1.5 text-slate-700">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-[#334155]">
+          <span className="h-2 w-2 rounded-[1px] bg-[#DC2626]" aria-hidden="true" />
           ความเสี่ยง {deltaR > 0 ? `+${deltaR.toFixed(2)}` : deltaR.toFixed(2)}
         </span>
-        <span className="inline-flex items-center gap-1.5 text-teal-800">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-[#115E59]">
+          <span className="h-2 w-2 rounded-[1px] bg-[#0D9488]" aria-hidden="true" />
           ศักยภาพ {deltaC > 0 ? `+${deltaC.toFixed(2)}` : deltaC.toFixed(2)}
         </span>
       </div>
@@ -70,7 +70,7 @@ export function ProvinceTrendChart({
                 x={padLeft - 6}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-400 text-xs tabular-nums"
+                className="fill-[#526071] text-xs tabular-nums"
               >
                 {tick}
               </text>

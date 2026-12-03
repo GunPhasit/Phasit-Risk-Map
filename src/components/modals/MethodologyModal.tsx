@@ -39,26 +39,26 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="methodology-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/55 p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#0F294A] px-5 py-3.5 text-white">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[3px] border border-[#CBD3DC] bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#D4DAE1] border-t-[3px] border-t-[#0C2340] bg-[#FAF9F7] px-5 py-3.5">
           <div>
-            <h2 id="methodology-modal-title" className="text-base font-bold">
+            <h2 id="methodology-modal-title" className="text-base font-bold text-[#0C2340]">
               ระเบียบวิธีการคำนวณตามแผน ปภ. ชาติ พ.ศ. 2564-2570
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              กรอบสมการ H · E · V ÷ C → R • 10 สาธารณภัย • 13 ตัวชี้วัดย่อย • สเกล 1.00 - 5.00
+            <p className="text-xs text-[#526071] mt-0.5">
+              กรอบสมการ H · E · V ÷ C → R · 10 สาธารณภัย · 13 ตัวชี้วัดย่อย · สเกล 1.00–5.00
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่างระเบียบวิธีการคำนวณ"
-            className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white"
+            className="rounded-[3px] p-1.5 text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -147,7 +147,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                   {HAZARD_CATALOG.map((h) => (
                     <div key={h.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-center">
                       <p className="font-semibold text-slate-900 truncate">{h.shortNameTh}</p>
-                      <p className="text-[11px] text-[#1D4ED8] font-bold tabular-nums">
+                      <p className="text-xs text-[#0C2340] font-bold tabular-nums">
                         {(h.weight * 100).toFixed(0)}%
                       </p>
                     </div>
@@ -212,17 +212,17 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                         <span className="font-bold text-[#0F294A]">
                           {pf.id}: {pf.nameTh}
                         </span>
-                        <span className="rounded bg-white border border-slate-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1D4ED8] tabular-nums">
+                        <span className="rounded-[2px] bg-white border border-[#CBD3DC] px-2 py-0.5 font-mono text-xs font-semibold text-[#0C2340] tabular-nums">
                           {pf.formulaSummaryTh}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-700">
+                      <p className="text-xs text-[#334155]">
                         <strong>ครอบคลุม:</strong> {pf.membersTh}
                       </p>
-                      <p className="text-[11px] text-slate-600">
+                      <p className="text-xs text-[#526071]">
                         <strong>ลักษณะข้อมูลและน้ำหนัก:</strong> {pf.distributionTh} | {pf.weightBasisTh}
                       </p>
-                      <p className="text-[11px] text-slate-600">{pf.rationaleTh}</p>
+                      <p className="text-xs text-[#526071]">{pf.rationaleTh}</p>
                     </div>
                   ))}
                 </div>
@@ -245,8 +245,8 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                           {(ind.weight * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5">{ind.descriptionTh}</p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">
+                      <p className="text-xs text-[#526071] mt-0.5">{ind.descriptionTh}</p>
+                      <p className="text-xs text-[#526071] mt-0.5">
                         หน่วยงานอ้างอิง: {ind.agencySourceTh}
                       </p>
                     </div>
@@ -267,26 +267,26 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                           {(ind.weight * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5">{ind.descriptionTh}</p>
+                      <p className="text-xs text-[#526071] mt-0.5">{ind.descriptionTh}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <h3 className="font-bold text-[#0F294A] mb-2">
+              <div className="rounded-[2px] border border-[#D4DAE1] bg-[#FAF9F7] p-3.5">
+                <h3 className="font-bold text-[#0C2340] mb-2">
                   ความเปราะบาง (V) — 4 ตัวชี้วัดย่อย (รวม 100% | ยิ่งสูงยิ่งเพิ่มความเสี่ยง)
                 </h3>
                 <div className="space-y-1.5">
                   {VULNERABILITY_INDICATORS.map((ind) => (
-                    <div key={ind.id} className="rounded-lg bg-white p-2 border border-slate-200">
-                      <div className="flex justify-between gap-2 font-semibold text-slate-900">
+                    <div key={ind.id} className="rounded-[2px] bg-white p-2 border border-[#E5E9EE]">
+                      <div className="flex justify-between gap-2 font-semibold text-[#111827]">
                         <span>{ind.nameTh}</span>
-                        <span className="shrink-0 text-[#1D4ED8] tabular-nums">
+                        <span className="shrink-0 text-[#0C2340] tabular-nums">
                           {(ind.weight * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5">{ind.descriptionTh}</p>
+                      <p className="text-xs text-[#526071] mt-0.5">{ind.descriptionTh}</p>
                     </div>
                   ))}
                 </div>
@@ -319,7 +319,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                           <p className="font-bold text-slate-900 tabular-nums">
                             ระดับ {lvl}: {st.labelTh} ({st.rangeLabel})
                           </p>
-                          <p className="text-[11px] text-slate-700">{st.actionToneTh}</p>
+                          <p className="text-xs text-[#334155]">{st.actionToneTh}</p>
                         </div>
                       </div>
                     );
@@ -353,7 +353,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                           <p className="font-bold text-slate-900 tabular-nums">
                             ระดับ {lvl}: {st.labelTh} ({st.rangeLabel})
                           </p>
-                          <p className="text-[11px] text-slate-700">{st.actionToneTh}</p>
+                          <p className="text-xs text-[#334155]">{st.actionToneTh}</p>
                         </div>
                       </div>
                     );

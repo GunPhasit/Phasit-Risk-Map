@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, FileClock, Flag, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { MODEL_VERSION } from '../../domain/csvExporter';
 
 interface ChangelogModalProps {
@@ -24,32 +24,31 @@ export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="changelog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/55 p-3"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#0F294A] px-5 py-3.5 text-white">
-          <h2 id="changelog-title" className="flex items-center gap-2 text-sm sm:text-base font-bold">
-            <FileClock className="h-4 w-4 text-amber-300" aria-hidden="true" />
+      <div className="w-full max-w-xl overflow-hidden rounded-[3px] border border-[#CBD3DC] bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#D4DAE1] border-t-[3px] border-t-[#0C2340] bg-[#FAF9F7] px-5 py-3.5">
+          <h2 id="changelog-title" className="text-sm sm:text-base font-bold text-[#0C2340]">
             ประวัติการปรับปรุงชุดข้อมูลและแบบจำลอง (Data Changelog)
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่างประวัติการปรับปรุง"
-            className="rounded-lg p-1 text-slate-200 hover:bg-white/10"
+            className="rounded-[3px] p-1 text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <div className="p-5 space-y-3 text-xs sm:text-sm text-[#334155] leading-relaxed">
+          <div className="border-l-[3px] border-l-[#0C2340] border border-[#E5E9EE] bg-[#FAF9F7] p-3.5">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#0F294A] tabular-nums">รุ่น {MODEL_VERSION}</span>
-              <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-900 tabular-nums">
+              <span className="font-bold text-[#0C2340] tabular-nums">รุ่น {MODEL_VERSION}</span>
+              <span className="text-xs font-semibold text-[#526071] tabular-nums">
                 26 พฤศจิกายน 2569
               </span>
             </div>
@@ -104,22 +103,21 @@ export function ReportDiscrepancyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/55 p-3"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-[#0F294A] px-5 py-3.5 text-white">
-          <h2 id="report-modal-title" className="flex items-center gap-2 text-sm sm:text-base font-bold">
-            <Flag className="h-4 w-4 text-amber-300" aria-hidden="true" />
+      <div className="w-full max-w-lg overflow-hidden rounded-[3px] border border-[#CBD3DC] bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#D4DAE1] border-t-[3px] border-t-[#0C2340] bg-[#FAF9F7] px-5 py-3.5">
+          <h2 id="report-modal-title" className="text-sm sm:text-base font-bold text-[#0C2340]">
             แจ้งข้อมูลคลาดเคลื่อนหรือข้อเสนอแนะ
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่างแจ้งข้อมูลคลาดเคลื่อน"
-            className="rounded-lg p-1 text-slate-200 hover:bg-white/10"
+            className="rounded-[3px] p-1 text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
           >
             <X className="h-5 w-5" />
           </button>

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Download, GitCompareArrows, Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { HAZARD_CATALOG } from '../../data/hazardCatalog';
 import { CAPACITY_INDICATORS } from '../../data/indicatorCatalog';
 import {
@@ -31,25 +31,24 @@ export function CompareTray({
     <div
       role="region"
       aria-label="ถาดเปรียบเทียบจังหวัด"
-      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-24px)] max-w-2xl -translate-x-1/2 rounded-2xl border border-slate-300 bg-[#0F294A] p-3 text-white shadow-2xl"
+      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-24px)] max-w-2xl -translate-x-1/2 rounded-[3px] border border-[#0C2340] bg-white p-3 text-[#111827] shadow-lg"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 mr-1 tabular-nums">
-            <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
+          <span className="text-xs font-bold text-[#0C2340] mr-1 tabular-nums">
             เปรียบเทียบ ({comparedEvaluations.length}/3):
           </span>
           {comparedEvaluations.map((ev) => (
             <span
               key={ev.province.dopaCode}
-              className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-[#CBD3DC] bg-[#F8F7F4] px-2 py-0.5 text-xs font-medium text-[#111827]"
             >
               <span>{ev.province.nameTh}</span>
               <button
                 type="button"
                 onClick={() => onRemove(ev.province.dopaCode)}
                 aria-label={`นำ${ev.province.nameTh}ออกจากการเปรียบเทียบ`}
-                className="rounded-full p-0.5 hover:bg-white/20"
+                className="p-0.5 text-[#526071] hover:text-[#111827]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -61,15 +60,14 @@ export function CompareTray({
           <button
             type="button"
             onClick={onClearAll}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-slate-300 hover:bg-white/10 hover:text-white"
+            className="rounded-[3px] px-2 py-1 text-xs font-medium text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             ล้างทั้งหมด
           </button>
           <button
             type="button"
             onClick={onOpenModal}
-            className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors"
+            className="rounded-[3px] bg-[#0C2340] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#16355B] transition-colors"
           >
             เปิดตารางเปรียบเทียบ
           </button>
@@ -108,18 +106,18 @@ export function CompareProvincesModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="compare-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3 sm:p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/55 p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-[#0F294A] px-5 py-3.5 text-white">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[3px] border border-[#CBD3DC] bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#D4DAE1] border-t-[3px] border-t-[#0C2340] bg-[#FAF9F7] px-5 py-3.5">
           <div>
-            <h2 id="compare-modal-title" className="text-base font-bold">
+            <h2 id="compare-modal-title" className="text-base font-bold text-[#0C2340]">
               ตารางเปรียบเทียบจังหวัดตามแผน ปภ. ชาติ 2564-2570 (สูงสุด 3 จังหวัด)
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
+            <p className="text-xs text-[#526071] mt-0.5">
               เปรียบเทียบ R สุทธิ, ปัจจัย H · E · V · C, 5 ตัวชี้วัดศักยภาพ และ 10 สาธารณภัย
             </p>
           </div>
@@ -127,16 +125,15 @@ export function CompareProvincesModal({
             <button
               type="button"
               onClick={() => triggerCsvDownload(comparedEvaluations, 'thailand-hevc-compare')}
-              className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+              className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0C2340] hover:bg-[#F1F5F9]"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">ส่งออก CSV</span>
+              ส่งออก CSV
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="ปิดหน้าต่างเปรียบเทียบจังหวัด"
-              className="rounded-lg p-1.5 text-slate-200 hover:bg-white/10 hover:text-white"
+              className="rounded-[3px] p-1.5 text-[#526071] hover:bg-[#F1F5F9] hover:text-[#111827]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -152,9 +149,9 @@ export function CompareProvincesModal({
                   <th key={ev.province.dopaCode} className="py-2.5 px-3 min-w-[170px]">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-bold text-[#0F294A]">{ev.province.nameTh}</p>
-                        <p className="text-[11px] font-normal text-slate-500">
-                          {REGION6_LABELS[ev.province.region6]} • #{ev.rank}/77
+                        <p className="font-bold text-[#0C2340]">{ev.province.nameTh}</p>
+                        <p className="text-xs font-normal text-[#526071]">
+                          {REGION6_LABELS[ev.province.region6]} · #{ev.rank}/77
                         </p>
                       </div>
                       <button
@@ -242,7 +239,7 @@ export function CompareProvincesModal({
                       <td key={ev.province.dopaCode} className="py-2 px-3 tabular-nums">
                         <div className="flex items-center justify-between text-xs mb-1">
                           <span className="font-bold text-[#115E59]">{val.toFixed(2)}</span>
-                          <span className="text-[10px] font-semibold" style={{ color: st.tintText }}>
+                          <span className="text-xs font-semibold" style={{ color: st.tintText }}>
                             {st.symbol} {st.shortLabelTh}
                           </span>
                         </div>

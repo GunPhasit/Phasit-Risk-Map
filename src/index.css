@@ -2,13 +2,16 @@
 
 @theme {
   --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-gov-navy: #0C2340;
-  --color-gov-navy-deep: #07172B;
-  --color-gov-navy-light: #16355B;
-  --color-gov-blue: #1D4ED8;
-  --color-gov-gold: #C89B3C;
-  --color-map-ocean: #EBF2F7;
-  --color-surface-canvas: #F6F7F9;
+  --color-atlas-paper: #F8F7F4;
+  --color-atlas-surface: #FFFFFF;
+  --color-atlas-ink: #111827;
+  --color-atlas-navy: #0C2340;
+  --color-atlas-navy-hover: #17375E;
+  --color-atlas-muted: #526071;
+  --color-atlas-rule: #D4DAE1;
+  --color-atlas-rule-soft: #E5E9EE;
+  --color-atlas-sea: #EDF1F4;
+  --color-atlas-link: #1D4ED8;
 }
 
 @layer base {
@@ -19,25 +22,30 @@
   }
 
   body {
-    background-color: #F6F7F9;
-    color: #0F172A;
+    background-color: #F8F7F4;
+    color: #111827;
     font-feature-settings: "tnum" on;
     line-height: 1.55;
   }
 
   :focus-visible {
-    outline: 2px solid #1D4ED8;
+    outline: 2px solid #0C2340;
     outline-offset: 2px;
   }
 }
 
-.gov-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(203, 213, 225, 0.85);
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 3px rgba(12, 35, 64, 0.05),
-    0 8px 24px rgba(12, 35, 64, 0.03);
+/* แผ่นข้อมูลเรียบคมสไตล์ Editorial National Atlas — ไร้เงาฟุ้ง ไร้การ์ดมนแบบ SaaS */
+.atlas-plate {
+  background-color: #FFFFFF;
+  border: 1px solid #D4DAE1;
+  border-radius: 2px;
+}
+
+.atlas-callout {
+  background-color: #FFFFFF;
+  border: 1px solid #111827;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(17, 24, 39, 0.12);
 }
 
 .tabular-nums {
@@ -51,6 +59,44 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* สไลเดอร์แบบเส้นบางคมสไตล์เครื่องมือวิทยาศาสตร์/ราชการ */
+input[type="range"].atlas-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #D4DAE1;
+  border-radius: 1px;
+  cursor: pointer;
+}
+
+input[type="range"].atlas-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #0C2340;
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 0 0 1px #0C2340;
+}
+
+input[type="range"].atlas-range.atlas-range-cap::-webkit-slider-thumb {
+  background: #0D9488;
+  box-shadow: 0 0 0 1px #0D9488;
+}
+
+input[type="range"].atlas-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: #0C2340;
+  border: 1px solid #FFFFFF;
+}
+
+input[type="range"].atlas-range.atlas-range-cap::-moz-range-thumb {
+  background: #0D9488;
 }
 
 @media (prefers-reduced-motion: reduce) {

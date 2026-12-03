@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { geoArea, geoMercator, geoPath } from 'd3-geo';
+import { geoArea, geoGraticule, geoMercator, geoPath } from 'd3-geo';
 import { select } from 'd3-selection';
 import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { feature, mesh } from 'topojson-client';
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
-import { Crosshair, Eye, Minus, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Minus, Plus, RotateCcw } from 'lucide-react';
 import topoRaw from '../../data/thailand-provinces.topo.json';
-import { HAZARD_BY_ID } from '../../data/hazardCatalog';
-import { SUB_INDICATOR_BY_ID } from '../../data/indicatorCatalog';
+import { HAZARD_BY_ID } from '../../data/hazardCatalog.ts';
+import { SUB_INDICATOR_BY_ID } from '../../data/indicatorCatalog.ts';
 import {
   getPaletteForDimension,
   MAP_DIMENSION_META,
   NA_RISK_STYLE,
   REGION6_LABELS,
   RISK_LEVEL_LIST,
-} from '../../data/riskPalette';
+} from '../../data/riskPalette.ts';
 import type {
   LayerSelection,
   MapDimension,
@@ -22,7 +22,7 @@ import type {
   RegionFilterKey,
   RiskLevel,
   SubIndicatorId,
-} from '../../types/risk';
+} from '../../types/risk.ts';
 
 interface ProvinceFeatureProps {
   dopaCode: string;
@@ -105,14 +105,35 @@ export function ThailandRiskMap({
   onSelectProvince,
 }: ThailandRiskMapProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
   const zoomBehaviorRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [transform, setTransform] = useState<ZoomTransform>(() => zoomIdentity);
+  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number }>({
+    width: 620,
+    height: 575,
+  });
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number; width: number }>({
     x: 0,
     y: 0,
     width: 600,
   });
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const sync = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setCanvasSize({ width: rect.width, height: rect.height });
+      }
+    };
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const palette = getPaletteForDimension(activeDimension);
   const isCapacityMode = activeDimension === 'C';
@@ -139,10 +160,11 @@ export function ThailandRiskMap({
       type: 'FeatureCollection',
       features: rawCollection.features.map(rewindFeatureForD3),
     };
-    const borderMesh = mesh(
-      topology,
-      topology.objects.provinces as unknown as Parameters<typeof mesh>[1],
-    );
+
+    const provObj = topology.objects.provinces as unknown as Parameters<typeof mesh>[1];
+    // แยกเส้นแบ่งเขตจังหวัดภายใน ออกจากเส้นขอบประเทศและแนวชายฝั่งภายนอกเพื่อความคมชัดแบบแผนที่สิ่งพิมพ์
+    const internalBorders = mesh(topology, provObj, (a, b) => a !== b);
+    const outerCoastline = mesh(topology, provObj, (a, b) => a === b);
 
     const mainProjection = geoMercator().fitExtent(
       [
@@ -153,14 +175,34 @@ export function ThailandRiskMap({
     );
     const mainPathGen = geoPath(mainProjection);
 
+    // เส้นโครงข่ายพิกัด (Graticule 2 องศา) ครอบคลุมประเทศไทย
+    const graticule = geoGraticule()
+      .step([2, 2])
+      .extent([
+        [96, 4],
+        [108, 22],
+      ]);
+    const graticuleD = mainPathGen(graticule()) ?? '';
+
+    // คำนวณมาตราส่วนพิกเซลต่อ 100 กม. ที่ละติจูดกลางประเทศไทย (13°N)
+    const pLeft = mainProjection([100, 13]) ?? [0, 0];
+    const pRight = mainProjection([101, 13]) ?? [10, 0];
+    const kmPerDegLonAt13N = 111.32 * Math.cos((13 * Math.PI) / 180); // ~108.47 กม.
+    const pxPer100Km = (Math.abs(pRight[0] - pLeft[0]) / kmPerDegLonAt13N) * 100;
+
+    // พิกัดชื่อทะเลสำหรับงานคราฟต์แผนที่
+    const gulfPos = mainProjection([101.35, 10.7]) ?? [350, 560];
+    const andamanPos = mainProjection([97.55, 8.6]) ?? [110, 640];
+
+    // กรอบขยาย กทม.-ปริมณฑล และภูเก็ต
     const bmaCollection: ProvinceCollection = {
       type: 'FeatureCollection',
       features: collection.features.filter((f) => BMA6_CODES.has(f.properties.dopaCode)),
     };
     const bmaProjection = geoMercator().fitExtent(
       [
-        [12, 26],
-        [182, 174],
+        [12, 16],
+        [182, 166],
       ],
       bmaCollection,
     );
@@ -172,8 +214,8 @@ export function ThailandRiskMap({
     };
     const phuketProjection = geoMercator().fitExtent(
       [
-        [18, 28],
-        [114, 126],
+        [20, 14],
+        [112, 118],
       ],
       phuketCollection,
     );
@@ -195,13 +237,30 @@ export function ThailandRiskMap({
       d: phuketPathGen(f) ?? '',
     }));
 
+    // ตำแหน่งพิกัดในหน่วย viewBox เพื่อแปลงเป็นพิกเซลจริงผ่าน svgScale + offsetX/Y (ตรงเส้นกริดทุกหน้าจอ)
+    const lonTicks = [98, 100, 102, 104].map((lon) => {
+      const pt = mainProjection([lon, 20]) ?? [0, 0];
+      return { label: `${lon}°E`, x: pt[0] };
+    });
+    const latTicks = [18, 14, 10, 6].map((lat) => {
+      const pt = mainProjection([98, lat]) ?? [0, 0];
+      return { label: `${lat}°N`, y: pt[1] };
+    });
+
     return {
       collection,
       mainPathGen,
       mainPaths,
       bmaPaths,
       phuketPaths,
-      borderMeshD: mainPathGen(borderMesh) ?? '',
+      internalBordersD: mainPathGen(internalBorders) ?? '',
+      outerCoastlineD: mainPathGen(outerCoastline) ?? '',
+      graticuleD,
+      pxPer100Km,
+      gulfPos,
+      andamanPos,
+      lonTicks,
+      latTicks,
     };
   }, []);
 
@@ -350,6 +409,33 @@ export function ThailandRiskMap({
     return { counts, naCount };
   }, [evaluations]);
 
+  // อัตราส่วนจริงระหว่าง SVG viewBox (620×820) กับพิกเซลบนหน้าจอ (xMidYMid meet)
+  const viewportMetrics = useMemo(() => {
+    const svgScale = Math.min(canvasSize.width / MAP_WIDTH, canvasSize.height / MAP_HEIGHT);
+    const offsetX = (canvasSize.width - MAP_WIDTH * svgScale) / 2;
+    const offsetY = (canvasSize.height - MAP_HEIGHT * svgScale) / 2;
+    return { svgScale, offsetX, offsetY };
+  }, [canvasSize.width, canvasSize.height]);
+
+  // คำนวณมาตราส่วนระยะทางแบบไดนามิกเป็นพิกเซลจริงบนหน้าจอตาม svgScale × transform.k
+  const scaleBar = useMemo(() => {
+    const candidatesKm = [20, 50, 100, 200, 300, 500];
+    const targetPx = 88;
+    const pxPer100KmCss = geoData.pxPer100Km * viewportMetrics.svgScale * transform.k;
+    let bestKm = 200;
+    let bestDiff = Infinity;
+    for (const km of candidatesKm) {
+      const px = (km / 100) * pxPer100KmCss;
+      const diff = Math.abs(px - targetPx);
+      if (px >= 38 && px <= 130 && diff < bestDiff) {
+        bestDiff = diff;
+        bestKm = km;
+      }
+    }
+    const barPx = Math.max(42, Math.min(130, (bestKm / 100) * pxPer100KmCss));
+    return { km: bestKm, barPx };
+  }, [geoData.pxPer100Km, viewportMetrics.svgScale, transform.k]);
+
   const activeMapHeading = useMemo(() => {
     if (activeDimension === 'R') {
       return activeLayer === 'composite'
@@ -368,7 +454,7 @@ export function ThailandRiskMap({
     return `แผนที่${dimMeta.nameTh}`;
   }, [activeDimension, activeLayer, activeSubIndicator]);
 
-  const defaultBorderStroke = isCapacityMode ? '#64748B' : '#FFFFFF';
+  const defaultBorderStroke = isCapacityMode ? 'rgba(71,85,105,0.65)' : 'rgba(255,255,255,0.8)';
 
   const renderProvincePaths = (
     items: readonly { dopaCode: string; d: string }[],
@@ -390,19 +476,19 @@ export function ThailandRiskMap({
         : dopaCode;
 
       const strokeColor = isSelected
-        ? '#0F294A'
+        ? '#111827'
         : isSimulated
           ? '#0D9488'
           : isHovered
-            ? '#0F172A'
+            ? '#111827'
             : isCompared
-              ? '#7C3AED'
+              ? '#0C2340'
               : defaultBorderStroke;
 
       const strokeWidth = isSelected
         ? strokeBaseWidth * 2.8
         : isSimulated
-          ? strokeBaseWidth * 2.6
+          ? strokeBaseWidth * 2.5
           : isHovered
             ? strokeBaseWidth * 2.2
             : isCompared
@@ -414,7 +500,7 @@ export function ThailandRiskMap({
       return (
         <g
           key={dopaCode}
-          style={{ opacity: dimmed && !isSelected && !isHovered ? 0.17 : 1 }}
+          style={{ opacity: dimmed && !isSelected && !isHovered ? 0.16 : 1 }}
           className="transition-opacity duration-200"
         >
           <path
@@ -428,7 +514,7 @@ export function ThailandRiskMap({
             tabIndex={0}
             aria-pressed={isSelected}
             aria-label={ariaLabel}
-            className="cursor-pointer transition-[fill] duration-200 outline-none focus-visible:stroke-[#1D4ED8] focus-visible:stroke-[3px]"
+            className="cursor-pointer transition-[fill] duration-200 outline-none focus-visible:stroke-[#0C2340] focus-visible:stroke-[3px]"
             onMouseEnter={() => setHoveredCode(dopaCode)}
             onMouseLeave={() => setHoveredCode((prev) => (prev === dopaCode ? null : prev))}
             onFocus={() => setHoveredCode(dopaCode)}
@@ -449,87 +535,196 @@ export function ThailandRiskMap({
     });
 
   return (
-    <div className="gov-card relative flex flex-col overflow-hidden">
-      {/* แถบหัวแผนที่ + ปุ่ม Quick Zoom + สถานะโหมดจำลองสถานการณ์ */}
-      <div
-        className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 ${
-          isCapacityMode
-            ? 'border-teal-200 bg-teal-50/60'
-            : 'border-slate-100 bg-white'
-        }`}
-      >
+    <div className="atlas-plate relative flex flex-col overflow-hidden">
+      {/* แถบหัวแผ่นแผนที่ (ไร้พื้นพาสเทล ไร้ไอคอนตกแต่งซ้ำ) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4DAE1] bg-white px-4 py-3">
         <div className="min-w-0">
           <h2
             id="map-heading"
-            className={`truncate text-sm sm:text-base font-bold ${
-              isCapacityMode ? 'text-[#115E59]' : 'text-[#0C2340]'
-            }`}
+            className="truncate text-[15px] sm:text-base font-bold tracking-[-0.01em] text-[#0C2340]"
           >
             {activeMapHeading}
           </h2>
-          <p id="map-summary" className="text-xs text-slate-600 tabular-nums mt-0.5">
+          <p id="map-summary" className="text-xs text-[#526071] mt-0.5">
             {isCapacityMode
-              ? 'สีมรกตยิ่งเข้ม แสดงว่าจังหวัดมีความพร้อมและศักยภาพในการรับมือสูงขึ้น'
-              : 'เลือกจังหวัดบนแผนที่เพื่อดูรายละเอียดรายปัจจัย รายอำเภอ และจำลองแผนเพิ่มศักยภาพ'}
+              ? 'เฉดสีมรกตยิ่งเข้ม แสดงว่าจังหวัดมีความพร้อมและศักยภาพรับมือสูงขึ้น'
+              : 'คลิกจังหวัดบนแผนที่เพื่อดูรายละเอียด 4 ปัจจัย รายอำเภอ หรือจำลองเพิ่มศักยภาพ'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {simulatedCount > 0 && (
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D9488] px-2.5 py-1.5 text-xs font-semibold text-white">
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">จำลองแผน ({simulatedCount} จว.)</span>
+            <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#0D9488] bg-white px-2.5 py-1 text-xs font-semibold text-[#115E59] tabular-nums">
+              <span>จำลองแผน {simulatedCount} จว.</span>
               <button
                 type="button"
                 onClick={onResetAllSimulations}
-                className="ml-0.5 rounded bg-white/20 px-1.5 py-0.5 text-xs hover:bg-white/30"
+                className="underline hover:text-[#0C2340]"
               >
                 คืนค่า
               </button>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => zoomToCodes(BMA6_CODES, 80)}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            title="ขยายแผนที่กรุงเทพมหานครและปริมณฑล 6 จังหวัด"
-          >
-            <Crosshair className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
-            <span>กทม.-ปริมณฑล</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => zoomToCodes(PHUKET_CODES, 140)}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            title="ขยายแผนที่จังหวัดภูเก็ต"
-          >
-            <Crosshair className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />
-            <span>ภูเก็ต</span>
-          </button>
+          <div className="inline-flex items-stretch divide-x divide-[#CBD3DC] rounded-[3px] border border-[#CBD3DC] bg-white overflow-hidden">
+            <button
+              type="button"
+              onClick={() => zoomToCodes(BMA6_CODES, 80)}
+              className="px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0C2340]"
+              title="ขยายพื้นที่กรุงเทพมหานครและปริมณฑล 6 จังหวัด"
+            >
+              กทม.-ปริมณฑล
+            </button>
+            <button
+              type="button"
+              onClick={() => zoomToCodes(PHUKET_CODES, 140)}
+              className="px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0C2340]"
+              title="ขยายพื้นที่จังหวัดภูเก็ต"
+            >
+              ภูเก็ต
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onTogglePatternMode}
             aria-pressed={patternMode}
-            className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-[3px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               patternMode
                 ? 'border-[#0C2340] bg-[#0C2340] text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                : 'border-[#CBD3DC] bg-white text-[#334155] hover:bg-[#F1F5F9]'
             }`}
-            title="แสดงลวดลายซ้อนทับสีแผนที่ เพื่อช่วยให้ผู้มีภาวะตาบอดสีแยกแยะระดับได้ชัดเจนขึ้น"
+            title="แสดงลวดลายซ้อนทับสีแผนที่เพื่อช่วยแยกแยะระดับสี"
           >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">ลวดลายช่วยแยกสี</span>
-            <span className="sm:hidden">ลวดลาย</span>
+            ลวดลายช่วยแยกสี
           </button>
         </div>
       </div>
 
-      {/* พื้นที่แผนที่ SVG หลัก + กรอบขยาย Inset (แยกจากชั้นซูม และพอดีหน้าจอ Desktop 1440x900) */}
+      {/* แถบคำอธิบายสีแบบขั้นบันได (Stepped Legend Bar — ฝังชิดขอบด้านบนไม่ทับภาคเหนือ) */}
       <div
-        className="relative w-full bg-[#EBF2F7] h-[52dvh] min-h-[380px] sm:h-[530px] lg:h-[560px] xl:h-[580px] select-none"
+        role="group"
+        aria-label={
+          isCapacityMode
+            ? 'แถบคำอธิบายระดับศักยภาพ 5 ระดับสีมรกต'
+            : 'แถบคำอธิบายและกรองระดับสีความเสี่ยง 5 ระดับ'
+        }
+        className="border-b border-[#E5E9EE] bg-[#FAF9F7] px-4 py-2.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
+          <span className="font-semibold text-[#111827]">
+            {isCapacityMode ? 'ระดับศักยภาพ (1.00 - 5.00)' : 'ระดับคะแนนความเสี่ยง (1.00 - 5.00)'}
+          </span>
+          <div className="flex items-center gap-3">
+            {levelCounts.naCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#526071] tabular-nums">
+                <span
+                  className="inline-block h-3 w-3 border border-[#94A3B8]"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(45deg, #E2E8F0, #E2E8F0 2.5px, #94A3B8 2.5px, #94A3B8 4px)',
+                  }}
+                  aria-hidden="true"
+                />
+                <span>ไม่เข้าข่าย ({levelCounts.naCount})</span>
+              </span>
+            )}
+            {levelFilter !== null && (
+              <button
+                type="button"
+                onClick={() => onChangeLevelFilter(null)}
+                className="text-xs font-semibold text-[#0C2340] underline"
+              >
+                แสดงทุกระดับ
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* แถบขั้นบันไดสี 5 ระดับต่อเนื่อง (คลิกเพื่อกรองจังหวัดได้ทันที) */}
+        <div className="grid grid-cols-5 gap-1">
+          {RISK_LEVEL_LIST.map((lvl) => {
+            const style = palette[lvl];
+            const active = levelFilter === lvl;
+            const dimmed = levelFilter !== null && !active;
+            return (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => onChangeLevelFilter(active ? null : lvl)}
+                  aria-pressed={active}
+                  aria-label={`กรองระดับ ${lvl}: ${style.shortLabelTh} (${levelCounts.counts[lvl]} จังหวัด)`}
+                  title={`ระดับ ${lvl}: ${style.shortLabelTh} (${levelCounts.counts[lvl]} จังหวัด)`}
+                  className={`group flex flex-col items-start text-left rounded-[2px] p-1 -m-1 transition-opacity ${
+                    dimmed ? 'opacity-40 hover:opacity-80' : 'opacity-100'
+                  }`}
+                >
+                  <span
+                    className={`block h-2.5 w-full transition-all ${
+                      active ? 'ring-2 ring-[#111827] ring-offset-1' : ''
+                    }`}
+                    style={{ backgroundColor: style.mapFill }}
+                    aria-hidden="true"
+                  />
+                  <span className="mt-1 flex flex-wrap items-baseline gap-x-1 text-xs leading-tight tabular-nums">
+                    <span className="font-semibold text-[#111827]">
+                      <span className="hidden sm:inline">
+                        {lvl}. {style.shortLabelTh}
+                      </span>
+                      <span className="sm:hidden">ระดับ {lvl}</span>
+                    </span>
+                    <span className="text-[#526071]">({levelCounts.counts[lvl]})</span>
+                  </span>
+                </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* พื้นที่แผนที่ SVG หลัก (Cartographic Plate Canvas) */}
+      <div
+        ref={canvasRef}
+        className="relative w-full bg-[#EDF1F4] h-[52dvh] min-h-[390px] sm:h-[540px] lg:h-[575px] xl:h-[595px] select-none overflow-hidden"
         onMouseMove={handlePointerMove}
       >
+        {/* ป้ายพิกัดภูมิศาสตร์ HTML >=12px ตรงเส้นกริดจริง เฉพาะจอ sm+ และเมื่อยังไม่ซูม */}
+        {transform.k <= 1.05 && (
+          <>
+            <div
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute inset-x-0 top-1 z-10"
+            >
+              {geoData.lonTicks.map((t) => (
+                <span
+                  key={t.label}
+                  style={{
+                    left: `${(viewportMetrics.offsetX + t.x * viewportMetrics.svgScale).toFixed(1)}px`,
+                  }}
+                  className="absolute -translate-x-1/2 text-xs text-[#526071] tabular-nums"
+                >
+                  {t.label}
+                </span>
+              ))}
+            </div>
+            <div
+              aria-hidden="true"
+              className="hidden sm:block pointer-events-none absolute inset-y-0 left-1.5 z-10"
+            >
+              {geoData.latTicks.map((t) => (
+                <span
+                  key={t.label}
+                  style={{
+                    top: `${(viewportMetrics.offsetY + t.y * viewportMetrics.svgScale).toFixed(1)}px`,
+                  }}
+                  className="absolute -translate-y-1/2 text-xs text-[#526071] tabular-nums"
+                >
+                  {t.label}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+
         <svg
           ref={svgRef}
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
@@ -576,63 +771,132 @@ export function ThailandRiskMap({
           </defs>
 
           <g transform={transform.toString()}>
-            {renderProvincePaths(geoData.mainPaths, 0.85)}
+            {/* เส้นโครงข่ายพิกัดภูมิศาสตร์บางๆ */}
             <path
-              d={geoData.borderMeshD}
+              d={geoData.graticuleD}
               fill="none"
-              stroke={isCapacityMode ? 'rgba(71,85,105,0.55)' : 'rgba(255,255,255,0.55)'}
+              stroke="#94A3B8"
+              strokeOpacity={0.32}
+              strokeWidth={0.65}
+              strokeDasharray="2 3"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+
+            {/* พื้นที่ 77 จังหวัด */}
+            {renderProvincePaths(geoData.mainPaths, 0.7)}
+
+            {/* เส้นแบ่งเขตจังหวัดภายใน */}
+            <path
+              d={geoData.internalBordersD}
+              fill="none"
+              stroke={isCapacityMode ? 'rgba(71,85,105,0.5)' : 'rgba(255,255,255,0.72)'}
               strokeWidth={0.65}
               vectorEffect="non-scaling-stroke"
               pointerEvents="none"
             />
+
+            {/* เส้นขอบประเทศและแนวชายฝั่งภายนอก (คมเข้มกว่าเส้นจังหวัดแบบแผนที่สิ่งพิมพ์) */}
+            <path
+              d={geoData.outerCoastlineD}
+              fill="none"
+              stroke="#334155"
+              strokeWidth={1.35}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
+
+            {/* ชื่อทะเลหลัก (คำนวณขนาดจริง >=12px เสมอบนจอ sm+ และจางออกเมื่อซูมลึก) */}
+            {transform.k <= 2.2 && (
+              <g
+                className="hidden sm:block"
+                pointerEvents="none"
+                opacity={Math.max(0.25, 1 - (transform.k - 1) * 0.5)}
+              >
+                <text
+                  x={geoData.gulfPos[0]}
+                  y={geoData.gulfPos[1]}
+                  textAnchor="middle"
+                  className="fill-[#526071] font-medium"
+                  style={{
+                    fontSize: `${(12.5 / Math.max(0.45, viewportMetrics.svgScale * transform.k)).toFixed(1)}px`,
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  อ่าวไทย
+                </text>
+                <text
+                  x={geoData.andamanPos[0]}
+                  y={geoData.andamanPos[1]}
+                  textAnchor="middle"
+                  className="fill-[#526071] font-medium"
+                  style={{
+                    fontSize: `${(12.2 / Math.max(0.45, viewportMetrics.svgScale * transform.k)).toFixed(1)}px`,
+                    letterSpacing: '0.05em',
+                  }}
+                >
+                  ทะเลอันดามัน
+                </text>
+              </g>
+            )}
           </g>
         </svg>
 
-        {/* กรอบขยาย Inset (แยกขาดจากชั้น d3-zoom) */}
-        <div className="hidden md:flex flex-col gap-1.5 absolute left-2.5 bottom-2.5 z-10 pointer-events-auto">
-          <div className="w-[164px] rounded-xl border border-slate-300/90 bg-white/95 p-1.5 shadow-md backdrop-blur-xs">
-            <div className="px-1 pb-0.5">
-              <span className="text-[10px] font-semibold text-[#0F294A]">
-                กทม. และปริมณฑล (6 จังหวัด)
-              </span>
+        {/* กรอบขยาย Inset แบบเส้นคม 1px (จอ md+ วางมุมซ้ายล่าง ไม่ทับแนวฝั่งอันดามันที่ lg) */}
+        <div className="hidden md:flex flex-col gap-2 absolute left-3 bottom-3 z-10 pointer-events-auto">
+          <div className="w-[144px] xl:w-[172px] border border-[#64748B] bg-white">
+            <div className="border-b border-[#CBD3DC] bg-[#F8F7F4] px-2 py-1">
+              <span className="text-xs font-semibold text-[#0C2340]">กทม.-ปริมณฑล</span>
             </div>
-            <svg viewBox="0 0 194 182" className="w-full h-[112px] rounded-lg bg-[#EAF2F8]">
-              {renderProvincePaths(geoData.bmaPaths, 1.1)}
-              {geoData.bmaPaths
-                .filter((p) => p.dopaCode === '10')
-                .map((p) => (
-                  <text
-                    key="bkk-label"
-                    x={p.centroid[0]}
-                    y={p.centroid[1]}
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="pointer-events-none fill-white text-[11px] font-bold"
-                    style={{ paintOrder: 'stroke', stroke: '#0F172A', strokeWidth: '2.5px' }}
-                  >
-                    กทม.
-                  </text>
-                ))}
+            <svg viewBox="0 0 194 182" className="w-full h-[96px] xl:h-[108px] bg-[#EDF1F4]">
+              {renderProvincePaths(geoData.bmaPaths, 1.0)}
             </svg>
           </div>
 
-          <div className="w-[114px] rounded-xl border border-slate-300/90 bg-white/95 p-1.5 shadow-md backdrop-blur-xs">
-            <div className="px-1 pb-0.5">
-              <span className="text-[10px] font-semibold text-[#0F294A]">ขยายพื้นที่: ภูเก็ต</span>
+          <div className="w-[108px] xl:w-[122px] border border-[#64748B] bg-white">
+            <div className="border-b border-[#CBD3DC] bg-[#F8F7F4] px-2 py-1">
+              <span className="text-xs font-semibold text-[#0C2340]">ภูเก็ต</span>
             </div>
-            <svg viewBox="0 0 132 138" className="w-full h-[74px] rounded-lg bg-[#EAF2F8]">
-              {renderProvincePaths(geoData.phuketPaths, 1.2)}
+            <svg viewBox="0 0 132 132" className="w-full h-[64px] xl:h-[72px] bg-[#EDF1F4]">
+              {renderProvincePaths(geoData.phuketPaths, 1.1)}
             </svg>
           </div>
         </div>
 
-        {/* ปุ่มซูม +/-/Reset */}
-        <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
+        {/* เข็มทิศ N + มาตราส่วนกิโลเมตร (ปรับตามระดับซูม — วางมุมขวาล่างในพื้นที่ทะเล) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 bottom-3 z-10 flex items-end gap-3 bg-white/90 border border-[#CBD3DC] px-2.5 py-1.5"
+        >
+          <div className="flex flex-col items-center">
+            <span className="text-xs font-bold leading-none text-[#0C2340]">N</span>
+            <svg width="10" height="18" viewBox="0 0 10 18" className="mt-0.5">
+              <path d="M5 1L8.5 15L5 12.2L1.5 15L5 1Z" fill="#0C2340" />
+            </svg>
+          </div>
+          <div className="flex flex-col items-start">
+            <div className="flex justify-between w-full text-xs text-[#334155] tabular-nums leading-none mb-1">
+              <span>0</span>
+              <span>{scaleBar.km} กม.</span>
+            </div>
+            <div
+              className="flex h-1.5 border border-[#0C2340] overflow-hidden"
+              style={{ width: `${Math.round(scaleBar.barPx)}px` }}
+            >
+              <span className="w-1/2 bg-[#0C2340]" />
+              <span className="w-1/2 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        {/* ปุ่มซูม +/-/Reset แบบกล่องเส้นบางต่อกัน */}
+        <div className="absolute right-3 top-3 z-10 flex flex-col divide-y divide-[#D4DAE1] rounded-[2px] border border-[#CBD3DC] bg-white overflow-hidden">
           <button
             type="button"
             onClick={() => stepZoom(1.45)}
             aria-label="ขยายแผนที่"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-50"
+            className="flex h-9 w-9 items-center justify-center text-[#111827] hover:bg-[#F1F5F9]"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -640,7 +904,7 @@ export function ThailandRiskMap({
             type="button"
             onClick={() => stepZoom(0.68)}
             aria-label="ย่อแผนที่"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-50"
+            className="flex h-9 w-9 items-center justify-center text-[#111827] hover:bg-[#F1F5F9]"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -649,169 +913,89 @@ export function ThailandRiskMap({
             onClick={resetZoom}
             aria-label="แสดงภาพรวมทั้งประเทศ"
             title="แสดงภาพรวมทั้งประเทศ"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-50"
+            className="flex h-9 w-9 items-center justify-center text-[#111827] hover:bg-[#F1F5F9]"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Hover Tooltip */}
+        {/* Hover Callout แบบสิ่งพิมพ์คมชัด (>=12px ทุกบรรทัด) */}
         {hoveredEval && (
           <div
             role="status"
             aria-live="off"
-            className="pointer-events-none absolute z-30 w-64 rounded-xl border border-slate-200 bg-white/95 p-2.5 shadow-xl backdrop-blur-xs"
+            className="atlas-callout pointer-events-none absolute z-30 w-68 px-3 py-2.5"
             style={{
-              left: Math.min(Math.max(12, tooltipPos.x + 14), Math.max(12, tooltipPos.width - 268)),
+              left: Math.min(Math.max(12, tooltipPos.x + 14), Math.max(12, tooltipPos.width - 280)),
               top: Math.max(12, tooltipPos.y - 12),
             }}
           >
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-semibold text-sm text-slate-900 truncate">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-bold text-sm text-[#0C2340] truncate">
                 {hoveredEval.province.dopaCode === '10'
                   ? hoveredEval.province.nameTh
                   : `จังหวัด${hoveredEval.province.nameTh}`}
               </p>
-              <span className="text-[11px] font-medium text-slate-500 shrink-0 tabular-nums">
-                #{hoveredEval.rank}/77
+              <span className="text-xs text-[#526071] shrink-0 tabular-nums">
+                อันดับ {hoveredEval.rank}/77
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mb-1.5">
+            <p className="text-xs text-[#526071]">
               {REGION6_LABELS[hoveredEval.province.region6]}
-              {hoveredEval.breakdown.isSimulated ? ' (กำลังจำลองแผน)' : ''}
+              {hoveredEval.breakdown.isSimulated ? ' · จำลองแผน' : ''}
             </p>
-            <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1.5">
-              <div className="flex items-center gap-1.5 min-w-0">
+
+            <div className="mt-2 flex items-center justify-between gap-2 border-y border-[#E5E9EE] py-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
                 <span
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold"
+                  className="inline-block h-3 w-3 shrink-0 rounded-[1px]"
                   style={{
                     backgroundColor:
                       hoveredEval.level !== null
-                        ? palette[hoveredEval.level].badgeBg
-                        : NA_RISK_STYLE.badgeBg,
-                    color:
-                      hoveredEval.level !== null
-                        ? palette[hoveredEval.level].badgeText
-                        : NA_RISK_STYLE.badgeText,
+                        ? palette[hoveredEval.level].mapFill
+                        : NA_RISK_STYLE.mapFill,
                   }}
-                >
-                  {hoveredEval.level !== null
-                    ? palette[hoveredEval.level].symbol
-                    : NA_RISK_STYLE.symbol}
-                </span>
-                <span className="text-xs font-medium text-slate-800 truncate">
+                />
+                <span>
                   {hoveredEval.level !== null
                     ? `ระดับ ${hoveredEval.level} ${palette[hoveredEval.level].shortLabelTh}`
                     : 'ไม่เข้าข่าย (N/A)'}
                 </span>
-              </div>
-              <span className="text-sm font-bold text-[#0F294A] tabular-nums shrink-0">
+              </span>
+              <span className="text-base font-bold text-[#0C2340] tabular-nums">
                 {hoveredEval.score !== null ? hoveredEval.score.toFixed(2) : '—'}
               </span>
             </div>
-            <div className="mt-1.5 grid grid-cols-4 gap-1 text-center text-[10px] tabular-nums">
-              <div className="rounded bg-slate-100 py-0.5 text-slate-700">
-                <span className="block text-[9px] text-slate-500">ภัย</span>
-                <strong>{hoveredEval.breakdown.hazardCompositeScore.toFixed(1)}</strong>
-              </div>
-              <div className="rounded bg-slate-100 py-0.5 text-slate-700">
-                <span className="block text-[9px] text-slate-500">ล่อแหลม</span>
-                <strong>{hoveredEval.breakdown.exposureScore.toFixed(1)}</strong>
-              </div>
-              <div className="rounded bg-slate-100 py-0.5 text-slate-700">
-                <span className="block text-xs text-slate-500">เปราะบาง</span>
-                <strong>{hoveredEval.breakdown.vulnerabilityScore.toFixed(1)}</strong>
-              </div>
-              <div className="rounded bg-teal-50 py-0.5 text-teal-900">
-                <span className="block text-xs text-teal-700">ศักยภาพ</span>
-                <strong>{hoveredEval.breakdown.effectiveCapacityScore.toFixed(1)}</strong>
-              </div>
-            </div>
+
+            <p className="mt-1.5 text-xs text-[#334155] tabular-nums">
+              ภัย {hoveredEval.breakdown.hazardCompositeScore.toFixed(1)} · ล่อแหลม{' '}
+              {hoveredEval.breakdown.exposureScore.toFixed(1)} · เปราะบาง{' '}
+              {hoveredEval.breakdown.vulnerabilityScore.toFixed(1)} ·{' '}
+              <span className="font-semibold text-[#115E59]">
+                ศักยภาพ {hoveredEval.breakdown.effectiveCapacityScore.toFixed(1)}
+              </span>
+            </p>
           </div>
         )}
       </div>
 
-      {/* แถบคำอธิบายสัญลักษณ์ 5 ระดับ (น้ำเงิน->แดง สำหรับ R/H/E/V | มรกตอ่อน->เข้ม สำหรับ C) */}
-      <div
-        className={`border-t px-4 py-2.5 ${
-          isCapacityMode ? 'border-teal-200 bg-teal-50/40' : 'border-slate-100 bg-white'
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label={
-              isCapacityMode
-                ? 'คำอธิบายระดับศักยภาพ 5 ระดับสีมรกต'
-                : 'คำอธิบายและกรองระดับสีความเสี่ยง 5 ระดับ'
-            }
-          >
-            {RISK_LEVEL_LIST.map((lvl) => {
-              const style = palette[lvl];
-              const active = levelFilter === lvl;
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => onChangeLevelFilter(active ? null : lvl)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-all ${
-                    active
-                      ? isCapacityMode
-                        ? 'border-[#0D9488] bg-[#0D9488] text-white shadow-xs'
-                        : 'border-[#0C2340] bg-[#0C2340] text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  <span
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-sm text-xs font-bold ring-1 ring-slate-900/10"
-                    style={{
-                      backgroundColor: style.mapFill,
-                      color: isCapacityMode && lvl <= 3 ? '#0F172A' : style.badgeText,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {style.symbol}
-                  </span>
-                  <span className="font-medium tabular-nums">
-                    {lvl}. {style.shortLabelTh}
-                  </span>
-                  <span
-                    className={`text-xs tabular-nums ${
-                      active ? 'text-white/80' : 'text-slate-500'
-                    }`}
-                  >
-                    ({levelCounts.counts[lvl]})
-                  </span>
-                </button>
-              );
-            })}
-
-            {levelCounts.naCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 text-xs text-slate-600 tabular-nums">
-                <span
-                  className="inline-block h-3.5 w-3.5 rounded-sm border border-slate-400"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(45deg, #E2E8F0, #E2E8F0 3px, #94A3B8 3px, #94A3B8 4.5px)',
-                  }}
-                  aria-hidden="true"
-                />
-                <span>ไม่เข้าข่าย ({levelCounts.naCount})</span>
-              </span>
-            )}
+      {/* กรอบขยาย กทม. และภูเก็ตสำหรับจอมือถือ <md (วาง 2 คอลัมน์ใต้แผนที่ ไม่บังพื้นที่หลัก) */}
+      <div className="md:hidden grid grid-cols-2 divide-x divide-[#D4DAE1] border-t border-[#D4DAE1] bg-white">
+        <div>
+          <div className="border-b border-[#E5E9EE] bg-[#F8F7F4] px-3 py-1.5 text-xs font-semibold text-[#0C2340]">
+            กทม.-ปริมณฑล (6 จว.)
           </div>
-
-          {levelFilter !== null && (
-            <button
-              type="button"
-              onClick={() => onChangeLevelFilter(null)}
-              className="text-xs font-medium text-[#1D4ED8] hover:underline"
-            >
-              แสดงทุกระดับ
-            </button>
-          )}
+          <svg viewBox="0 0 194 182" className="w-full h-[108px] bg-[#EDF1F4]">
+            {renderProvincePaths(geoData.bmaPaths, 1.1)}
+          </svg>
+        </div>
+        <div>
+          <div className="border-b border-[#E5E9EE] bg-[#F8F7F4] px-3 py-1.5 text-xs font-semibold text-[#0C2340]">
+            จังหวัดภูเก็ต
+          </div>
+          <svg viewBox="0 0 132 132" className="w-full h-[108px] bg-[#EDF1F4]">
+            {renderProvincePaths(geoData.phuketPaths, 1.2)}
+          </svg>
         </div>
       </div>
     </div>

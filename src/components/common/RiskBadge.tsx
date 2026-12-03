@@ -11,8 +11,8 @@ import {
   ThermometerSun,
   Waves,
 } from 'lucide-react';
-import { getPaletteForDimension, NA_RISK_STYLE } from '../../data/riskPalette';
-import type { LayerSelection, MapDimension, RiskLevel } from '../../types/risk';
+import { getPaletteForDimension, NA_RISK_STYLE } from '../../data/riskPalette.ts';
+import type { LayerSelection, MapDimension, RiskLevel } from '../../types/risk.ts';
 
 interface RiskBadgeProps {
   level: RiskLevel | null;
@@ -33,22 +33,24 @@ export function RiskBadge({
 }: RiskBadgeProps) {
   const sizeClass =
     size === 'sm'
-      ? 'px-2 py-0.5 text-xs gap-1'
+      ? 'px-2 py-0.5 text-xs gap-1.5'
       : size === 'lg'
-        ? 'px-3 py-1.5 text-sm gap-1.5 font-semibold'
-        : 'px-2.5 py-1 text-xs gap-1.5 font-medium';
+        ? 'px-2.5 py-1 text-sm gap-2 font-semibold'
+        : 'px-2 py-0.5 text-xs gap-1.5 font-medium';
 
   if (level === null) {
     return (
       <span
-        className={`inline-flex items-center rounded-full border ${sizeClass}`}
-        style={{
-          backgroundColor: variant === 'solid' ? NA_RISK_STYLE.badgeBg : NA_RISK_STYLE.tintBg,
-          color: variant === 'solid' ? NA_RISK_STYLE.badgeText : NA_RISK_STYLE.tintText,
-          borderColor: NA_RISK_STYLE.tintBorder,
-        }}
+        className={`inline-flex items-center rounded-[2px] border border-[#CBD3DC] bg-[#F8F7F4] text-[#526071] leading-tight ${sizeClass}`}
       >
-        <span aria-hidden="true">{NA_RISK_STYLE.symbol}</span>
+        <span
+          className="inline-block h-2.5 w-2.5 shrink-0 border border-[#94A3B8]"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(45deg, #E2E8F0, #E2E8F0 2px, #94A3B8 2px, #94A3B8 3.5px)',
+          }}
+          aria-hidden="true"
+        />
         <span>{compact ? 'N/A' : 'ไม่เข้าข่าย (N/A)'}</span>
       </span>
     );
@@ -56,19 +58,35 @@ export function RiskBadge({
 
   const palette = getPaletteForDimension(dimension);
   const style = palette[level];
-  const bg = variant === 'solid' ? style.badgeBg : style.tintBg;
-  const color = variant === 'solid' ? style.badgeText : style.tintText;
-  const border = variant === 'solid' ? 'transparent' : style.tintBorder;
+  const isSolid = variant === 'solid';
+
+  if (isSolid) {
+    return (
+      <span
+        className={`inline-flex items-center rounded-[2px] font-semibold leading-tight ${sizeClass}`}
+        style={{ backgroundColor: style.badgeBg, color: style.badgeText }}
+      >
+        <span aria-hidden="true" className="text-[0.85em]">
+          {style.symbol}
+        </span>
+        <span className="tabular-nums">
+          {showLevelNumber ? `ระดับ ${level} ` : ''}
+          {compact ? style.shortLabelTh : style.labelTh}
+        </span>
+      </span>
+    );
+  }
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border leading-tight ${sizeClass}`}
-      style={{ backgroundColor: bg, color, borderColor: border }}
+      className={`inline-flex items-center rounded-[2px] border border-[#D4DAE1] bg-white text-[#111827] leading-tight ${sizeClass}`}
     >
-      <span aria-hidden="true" className="text-[0.85em]">
-        {style.symbol}
-      </span>
-      <span className="tabular-nums">
+      <span
+        className="inline-block h-2.5 w-2.5 shrink-0 rounded-[1px]"
+        style={{ backgroundColor: style.mapFill }}
+        aria-hidden="true"
+      />
+      <span className="tabular-nums font-medium">
         {showLevelNumber ? `ระดับ ${level} ` : ''}
         {compact ? style.shortLabelTh : style.labelTh}
       </span>
@@ -107,3 +125,5 @@ export function HazardIcon({ layer, className = 'w-4 h-4 shrink-0' }: HazardIcon
       return <Waves className={className} aria-hidden="true" />;
   }
 }
+
+export { NA_RISK_STYLE };

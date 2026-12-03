@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Database,
-  FileClock,
-  Flag,
-  HelpCircle,
-  Phone,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { HAZARD_BY_ID, HAZARD_IDS } from './data/hazardCatalog.ts';
 import { SUB_INDICATOR_BY_ID } from './data/indicatorCatalog.ts';
 import { PROVINCE_BY_CODE, PROVINCES_RISK_DATA } from './data/provincesRiskData.ts';
@@ -598,7 +589,7 @@ export default function App() {
   }, [dbConnected, storageMode, activePeriod.labelTh]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
       <GovHeader
         evaluations={evaluations}
         activeDimension={activeDimension}
@@ -619,7 +610,7 @@ export default function App() {
         }
       />
 
-      {/* ซ่อนแถบควบคุมแผนที่เมื่ออยู่ในหน้ากรอกคะแนน 928 อำเภอ เพื่อให้พื้นที่กรอกโปร่งสบายตา */}
+      {/* ซ่อนแถบควบคุมแผนที่เมื่ออยู่ในหน้าแบบบันทึกคะแนน 928 อำเภอ */}
       {activeView !== 'districts' && (
         <HazardControlBar
           activeDimension={activeDimension}
@@ -651,33 +642,31 @@ export default function App() {
 
       <main
         id="main-content"
-        className={`mx-auto w-full max-w-[1480px] flex-1 px-3 py-4 sm:px-4 ${
-          compareCodes.length > 0 ? 'pb-24' : 'pb-10'
+        className={`mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 ${
+          compareCodes.length > 0 ? 'pb-24' : 'pb-12'
         }`}
       >
-        {/* แถบแจ้งเตือนบางๆ เมื่อแผนที่กำลังแสดงร่วมกับค่าทดลองรายอำเภอ */}
+        {/* แถบแจ้งสถานะค่าทดลองรายอำเภอแบบเส้นขอบซ้าย 3px (ไร้พื้นสีพาสเทล) */}
         {activeView !== 'districts' && sandboxStats.districtCount > 0 && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-300 bg-teal-50/90 px-4 py-2.5 text-xs text-teal-950">
-            <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
-              <SlidersHorizontal className="h-4 w-4 text-[#0D9488] shrink-0" aria-hidden="true" />
-              กำลังแสดงผลร่วมกับค่าทดลองกรอกรายอำเภอ ({sandboxStats.districtCount} อำเภอ ใน{' '}
-              {sandboxStats.provinceCount} จังหวัด) — ยังไม่บันทึกลงฐานข้อมูลกลาง
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-[#D4DAE1] border-l-[3px] border-l-[#0D9488] bg-white px-4 py-2.5 text-xs text-[#111827]">
+            <span className="tabular-nums">
+              <strong className="text-[#115E59]">กำลังแสดงผลร่วมกับค่าทดลองรายอำเภอ:</strong>{' '}
+              {sandboxStats.districtCount} อำเภอ ใน {sandboxStats.provinceCount} จังหวัด (บันทึกเฉพาะในเบราว์เซอร์นี้)
             </span>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => handleChangeView('districts')}
-                className="rounded-lg bg-white px-2.5 py-1 font-semibold text-[#115E59] ring-1 ring-teal-300 hover:bg-teal-100"
+                className="font-semibold text-[#0C2340] underline"
               >
                 กลับไปแก้รายอำเภอ
               </button>
               <button
                 type="button"
                 onClick={() => setSandboxDistrictMetrics({})}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#0D9488] px-2.5 py-1 font-semibold text-white hover:bg-[#0F766E]"
+                className="rounded-[3px] border border-[#CBD3DC] bg-white px-2.5 py-1 font-semibold text-[#334155] hover:bg-[#F1F5F9]"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>ล้างค่าทดลองทั้งหมด</span>
+                ล้างค่าทดลองทั้งหมด
               </button>
             </div>
           </div>
@@ -741,15 +730,10 @@ export default function App() {
               </div>
             </div>
 
-            {/* แถบสรุป 77 จังหวัดแบบกระชับ แทนที่ตารางขนาดใหญ่เดิม */}
             <NationalBriefStrip
               evaluations={evaluations}
               activeDimension={activeDimension}
               activePeriodLabelTh={activePeriod.labelTh}
-              regionFilter={regionFilter}
-              levelFilter={levelFilter}
-              onChangeRegionFilter={setRegionFilter}
-              onChangeLevelFilter={setLevelFilter}
               onSelectProvince={(code) => {
                 setSelectedProvinceCode(code);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -806,9 +790,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200/90 bg-white text-slate-600">
-        <div className="mx-auto max-w-[1480px] px-4 py-6 space-y-4">
-          <div className="rounded-xl border border-slate-200/80 bg-[#F6F7F9] p-4 text-xs leading-relaxed text-slate-700">
+      <footer className="border-t border-[#D4DAE1] bg-white text-[#526071]">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 space-y-4">
+          <p className="border-l-2 border-[#0C2340] pl-3.5 text-xs leading-relaxed text-[#334155]">
             <strong className="text-[#0C2340]">คำชี้แจงการใช้ข้อมูล:</strong>{' '}
             ข้อมูลในระบบนี้จัดทำขึ้นจากค่าฐานจำลองเชิงสถิติ 77 จังหวัด 928 อำเภอ/เขต ตามกรอบแผนการป้องกันและบรรเทาสาธารณภัยแห่งชาติ พ.ศ. 2564-2570
             เพื่อใช้ประกอบการวางแผนและเตรียมพร้อม มิใช่ประกาศเขตพื้นที่ประสบสาธารณภัยหรือคำสั่งอพยพตามกฎหมาย
@@ -821,52 +805,45 @@ export default function App() {
               1669
             </a>{' '}
             ตลอด 24 ชั่วโมง
-          </div>
+          </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-slate-500 tabular-nums">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                <ShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                ไม่เก็บคุกกี้ติดตามหน้าสาธารณะ (PDPA) และมาตรฐานสี WCAG 2.1 AA
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                <Database className="h-4 w-4 text-[#1D4ED8]" aria-hidden="true" />
-                {footerStorageText}
-              </span>
-              <span>อ้างอิงขอบเขต 77 จังหวัด กรมการปกครอง</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EE] pt-4 text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#526071] tabular-nums">
+              <span>ไม่เก็บคุกกี้ติดตามหน้าสาธารณะ (PDPA) · มาตรฐานสี WCAG 2.1 AA</span>
+              <span>·</span>
+              <span className="font-medium text-[#111827]">{footerStorageText}</span>
+              <span>·</span>
+              <span>ขอบเขต 77 จังหวัด กรมการปกครอง</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() => setMethodologyOpen(true)}
-                className="inline-flex items-center gap-1 font-medium text-[#1D4ED8] hover:underline"
+                className="font-semibold text-[#0C2340] hover:underline"
               >
-                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 ระเบียบวิธีและตัวชี้วัด
               </button>
               <button
                 type="button"
                 onClick={() => setChangelogOpen(true)}
-                className="inline-flex items-center gap-1 font-medium text-slate-700 hover:underline"
+                className="font-medium text-[#334155] hover:text-[#0C2340] hover:underline"
               >
-                <FileClock className="h-3.5 w-3.5" aria-hidden="true" />
-                ประวัติการปรับปรุงข้อมูล
+                ประวัติการปรับปรุง
               </button>
               <button
                 type="button"
                 onClick={() => setReportState({ open: true })}
-                className="inline-flex items-center gap-1 font-medium text-slate-700 hover:underline"
+                className="font-medium text-[#334155] hover:text-[#0C2340] hover:underline"
               >
-                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
                 แจ้งข้อมูลคลาดเคลื่อน
               </button>
               <a
                 href="tel:1784"
-                className="inline-flex items-center gap-1 rounded-full bg-[#0C2340] px-3 py-1 font-semibold text-white hover:bg-[#16355B] tabular-nums"
+                className="inline-flex items-center gap-1 rounded-[3px] bg-[#0C2340] px-2.5 py-1 font-semibold text-white hover:bg-[#17375E] tabular-nums"
               >
                 <Phone className="h-3 w-3" aria-hidden="true" />
-                สายด่วน 1784
+                <span>สายด่วน 1784</span>
               </a>
             </div>
           </div>
